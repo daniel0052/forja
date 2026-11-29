@@ -1,6 +1,18 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão do formato do `project.md` está no campo `forja:` do cabeçalho; quando ela muda, o agente precisa da versão correspondente de `agents/`.
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão do formato do `project.md` está no campo `forja:` do cabeçalho; quando ela muda, o agente precisa da versão correspondente das instruções em `.forja/`.
+
+## [0.3.0] - 2026-11-29
+
+### Alterado
+- **O repositório é o esqueleto do projeto.** A raiz é o que todo projeto novo recebe pelo modelo (`README.md` de início, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.gitignore` e o atalho `/forja` de cada ferramenta); tudo da Forja foi para `.forja/`. Criar pelo modelo já entrega o projeto pronto para uso, sem passo de preparação.
+- A esteira e o README explicam onde salvar o `project.md`: na raiz do projeto, ao lado do `AGENTS.md`.
+- O agente troca o README de início pelo README do projeto na etapa `visual`.
+- O site passa a sair do branch `gh-pages`, que não é copiado para os projetos.
+
+### Removido
+- O passo "prepare o projeto": o modelo e o kit já entregam tudo.
+- Modelos de issue em `.github/ISSUE_TEMPLATE`, que seriam copiados para todo projeto novo.
 
 ## [0.2.0] - 2026-11-29
 

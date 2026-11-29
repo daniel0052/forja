@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Forja de Projetos</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -13,7 +17,7 @@
   --bg:#10161D; --surface:#18212B; --fg:#E6ECF2; --muted:#93A2B3; --line:#2A3542; --ember:#F07A3E; --ember-soft:#3A2116; --steel:#8FB3D6; --steel-soft:#1E2E3E; --ok:#6CC795; --ok-soft:#173025; --code:#0A0F14; --code-fg:#D6E2EE; --on-ember:#1A0D06; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10161D; --surface:#18212B; --fg:#E6ECF2; --muted:#93A2B3; --line:#2A3542; --ember:#F07A3E; --ember-soft:#3A2116; --steel:#8FB3D6; --steel-soft:#1E2E3E; --ok:#6CC795; --ok-soft:#173025; --code:#0A0F14; --code-fg:#D6E2EE; --on-ember:#1A0D06; color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
 .wrap{max-width:1080px;margin:0 auto;padding-block:48px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:64px}
 h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
 h1{font-size:clamp(2.4rem,6vw,3.8rem);font-weight:800;letter-spacing:-.025em}
@@ -95,17 +99,20 @@ footer{color:var(--muted);font-size:.85rem}
     <div class="sec-head">
       <span class="eyebrow">Passo a passo</span>
       <h2>Como usar</h2>
-      <p>Três passos, sem instalar nada.</p>
+      <p>Dois jeitos de começar, sem instalar nada. Os dois terminam igual: o <code>project.md</code> na raiz do projeto e a Forja em <code>.forja/</code>.</p>
     </div>
     <ol class="guide">
       <li><div class="body">
-        <h3>Preencha a esteira e baixe o kit</h3>
-        <p>Clique em <b>Abrir a esteira</b>, responda as etapas e, no fim, escolha sua ferramenta de IA e clique em <b>Baixar kit do projeto (.zip)</b>. O kit traz o <code>project.md</code> com suas respostas, a pasta <code>.forja/</code> com as instruções e o atalho <code>/forja</code> da sua ferramenta.</p>
+        <h3>Crie o projeto e preencha a esteira</h3>
+        <div class="opts">
+          <div class="opt"><b>Pelo modelo (recomendado)</b><span>No GitHub, <b>Use this template</b> na Forja e baixe o repositório novo. Ele já vem pronto. Abra <code>.forja/pipeline.html</code>, preencha e clique em <b>Baixar só o project.md</b>.</span></div>
+          <div class="opt"><b>Pelo site</b><span>Clique em <b>Abrir a esteira</b>, preencha, escolha sua ferramenta de IA e clique em <b>Baixar kit do projeto (.zip)</b>.</span></div>
+        </div>
         <p class="muted">Cada botão de IA mostra um prompt: copie, cole no ChatGPT, Gemini, Claude ou outra LLM, e cole a resposta de volta. Também dá para preencher à mão. As respostas ficam só no seu navegador.</p>
       </div></li>
       <li><div class="body">
-        <h3>Descompacte o kit na pasta do projeto</h3>
-        <p>Crie uma pasta para o projeto (ex.: <code>Documentos/meu-portfolio</code>) e descompacte o kit dentro dela.</p>
+        <h3>Coloque o project.md na raiz do projeto</h3>
+        <p><b>Pelo modelo:</b> salve o <code>project.md</code> na raiz do projeto, ao lado do <code>README.md</code> e do <code>AGENTS.md</code> (não dentro de <code>.forja/</code>). <b>Pelo site:</b> crie a pasta do projeto e descompacte o kit dentro dela; o <code>project.md</code> já vem na raiz.</p>
         <p class="muted">Pastas que começam com ponto (<code>.forja</code>, <code>.claude</code>…) podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.</p>
       </div></li>
       <li><div class="body">
@@ -170,20 +177,21 @@ footer{color:var(--muted);font-size:.85rem}
       <h2>O que existe e o que é gerado</h2>
     </div>
     <div class="two">
-      <pre class="tree">forja/                <i>esta pasta</i>
-├─ index.html         <i>esta página</i>
-├─ pipeline.html      <i>a esteira</i>
-├─ AGENTS.md          <i>o que o agente faz aqui</i>
-├─ agents/
-│  ├─ workflow.md     <i>fluxo spec-driven</i>
-│  ├─ security.md     <i>OWASP, ASVS, LGPD</i>
-│  └─ orchestration.md <i>papéis e modelos</i>
-└─ adapters/          <i>atalhos por ferramenta</i></pre>
+      <pre class="tree">projeto criado pelo modelo/
+├─ README.md          <i>como começar</i>
+├─ AGENTS.md  CLAUDE.md  GEMINI.md
+├─ project.md         <i>← você salva aqui</i>
+├─ .forja/
+│  ├─ pipeline.html  index.html
+│  ├─ workflow.md  security.md
+│  ├─ orchestration.md
+│  └─ adapters/
+└─ .claude/ .agents/ .gemini/ …  <i>atalhos /forja</i></pre>
       <pre class="tree">novo-projeto/         <i>depois do /forja</i>
 ├─ project.md         <i>saída da esteira</i>
-├─ AGENTS.md  CLAUDE.md  GEMINI.md  <i>do kit</i>
-├─ .forja/            <i>instruções e adapters/</i>
-├─ .agents/ ou .claude/ …  <i>só o atalho escolhido</i>
+├─ AGENTS.md          <i>+ stack e regras do projeto</i>
+├─ README.md          <i>README do projeto</i>
+├─ .forja/  .claude/ …  <i>como antes</i>
 ├─ docs/
 │  ├─ spec.md  stories/  questions.md
 │  ├─ adr/  data-model.md  plan.md

@@ -1,20 +1,15 @@
-# Arquivos do sistema
+# Sistema e editores
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Editores
-.vscode/
 .idea/
-
-# Simulações locais: não vão para o repositório
-examples/
-
-# Nunca suba project.md de clientes reais
-/project.md
-/*.project.md
 
 # Segredos
 .env
 .env.*
 !.env.example
+
+# Dependências e builds (ajuste para a stack do projeto)
+node_modules/
+dist/
+build/

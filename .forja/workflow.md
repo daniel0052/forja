@@ -1,6 +1,6 @@
 # Forja workflow: instruções para o agente de IA
 
-Este arquivo é neutro: serve para qualquer agente (Claude Code, Codex, Antigravity, Gemini CLI, Copilot, Cursor ou outro). Os atalhos em `adapters/` só apontam para cá.
+Este arquivo é neutro: serve para qualquer agente (Claude Code, Codex, Antigravity, Gemini CLI, Copilot, Cursor ou outro). Os atalhos `/forja` de cada ferramenta (e as cópias em `.forja/adapters/`) só apontam para cá. Tudo da Forja fica em `.forja/` no projeto.
 
 Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `project.md` na raiz do projeto atual.
 
@@ -26,7 +26,7 @@ Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `pro
 Não baixe nem instale ferramentas externas sem o usuário pedir.
 
 ## Regras gerais
-- Fonte da verdade: `project.md`, gerado pela esteira (`pipeline.html`). Se não existir, pare e peça ao usuário para gerar.
+- Fonte da verdade: `project.md` **na raiz do projeto**, gerado pela esteira (`.forja/pipeline.html`). Se não existir, pare e explique ao usuário: abrir `.forja/pipeline.html` no navegador, preencher e salvar o `project.md` na raiz, ao lado do `AGENTS.md`.
 - Stack, arquitetura e padrões são **escolha do usuário**. Use exatamente o que está em `project.md`. Onde estiver "Não definido", proponha uma opção, justifique em ADR com 2 alternativas e marque `status: proposed`.
 - Todo arquivo gerado começa com `status: draft`. Só o usuário muda para `ready` (na trilha `low`, o agente pode marcar).
 - Nomes de arquivos, pastas, ids e código em inglês. Conteúdo dos documentos no idioma do `project.md`.
@@ -103,7 +103,8 @@ Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa
 - Se a seção **Visual** disser que nenhuma direção foi escolhida, proponha uma a partir do **Público-alvo** e do tom, explicando a escolha em `tokens.json`.
 - `design/tokens.json`: a partir do bloco JSON da seção **Visual** (`colors`, `display_font`, `body_font`, `radius`, `density`). Derive a outra versão (clara ou escura) com o mesmo contraste, salvo quando o produto tem um visual único por escolha (ex.: jogo noturno, terminal): aí crie uma variante para telas secundárias e registre o motivo em `tokens.json`. **Verifique o contraste** (WCAG): texto/fundo, muted/fundo e texto sobre accent com pelo menos 4,5:1; se algum falhar, ajuste a cor mínima necessária e registre em `tokens.json` o valor original, o novo e as razões. Ajuste ao **Público-alvo**: tecnologia baixa ou idade avançada pede texto base de 18px ou mais, alvos de toque de 44px e contraste AA; uso principal no celular pede layout mobile-first.
 - `design/preview.html`: página única com paleta, tipografia e componentes base (botão, campo, card, tabela, alerta) usando só os tokens.
-- `AGENTS.md` do projeto: **edite, não substitua**. Mantenha intacta a seção `## Forja` criada no preparo da pasta (e qualquer conteúdo que já existia) e acrescente acima dela: stack, comandos de build/teste, convenções, regras da trilha e as regras deste arquivo que valem no dia a dia. Crie também `CLAUDE.md` e `GEMINI.md` com uma linha: `Read and follow AGENTS.md.`
+- `AGENTS.md` do projeto: **edite, não substitua**. Mantenha intacta a seção `## Forja` que veio com o modelo ou o kit (e qualquer conteúdo que já existia) e acrescente acima dela: stack, comandos de build/teste, convenções, regras da trilha e as regras deste arquivo que valem no dia a dia. Se `CLAUDE.md` e `GEMINI.md` não existirem, crie com uma linha: `Read and follow AGENTS.md.`
+- `README.md` da raiz: se ainda for o do modelo ("Projeto criado com a Forja"), substitua por um README do projeto (o que é, como rodar, como testar), com uma linha no fim: "Criado com a [Forja](https://github.com/daniel0052/forja)." Não mexa em `.forja/`.
 - `docs/dashboard.md`: resumo de uma tela (trilha, stack, nº de FR/histórias/tarefas, dúvidas abertas).
 
 Trilha `high`: o comando sem etapa roda `spec` e **para** (portão 1); depois da aprovação, rodar de novo segue de `decisions` até `visual` e para (portão 2). Em cada parada, liste o que gerou e as dúvidas abertas. Trilha `low`: roda tudo, informa e segue para `implement` se o usuário pediu o projeto completo.
