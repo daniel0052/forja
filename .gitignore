@@ -1,0 +1,20 @@
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Simulações locais: não vão para o repositório
+examples/
+
+# Nunca suba project.md de clientes reais
+/project.md
+/*.project.md
+
+# Segredos
+.env
+.env.*
+!.env.example
