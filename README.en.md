@@ -13,10 +13,11 @@ cd forja
 ```
 Open `index.html` in a browser and click **Abrir a esteira** (open the pipeline).
 
-1. **Fill the pipeline** (`pipeline.html`): project type (`web`, `mobile`, `desktop`, `game`, `api`, `cli`), size (`small`, `medium`, `large`), risk track (`low`, `high`) and risk factors, then summary, roles and permissions, rules, stack, audience and visual direction. AI help works by copy/paste with any LLM. Export `project.md`.
-2. **Prepare the project folder:** open your agent in the `forja` folder and ask `prepare the project in /path/to/new-project`. It follows [`AGENTS.md`](AGENTS.md).
-3. **Run Forja in the project:** `/forja` (Claude Code, Antigravity, Gemini CLI), the `forja` prompt (Copilot) or "run Forja" (Cursor, Codex, others).
-4. **Implement:** `/forja implement US-01` writes tests from acceptance criteria first, then code.
+1. **Fill the pipeline** at https://daniel0052.github.io/forja/ (or open `pipeline.html`): project type, size, risk track and risk factors, then summary, roles and permissions, rules, stack, audience and visual direction. AI help works by copy/paste with any LLM. At the end, click **Baixar kit do projeto (.zip)**.
+2. **Unzip the kit into your project folder.** It contains `project.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.forja/` and a `/forja` shortcut for each tool.
+3. **Open your agent in that folder and run Forja:** `/forja` (Claude Code, Antigravity, Gemini CLI), the `forja` prompt (Copilot) or "run Forja" (Cursor, Codex, others). Then `/forja implement US-01` writes tests from acceptance criteria first, then code.
+
+Offline: download only `project.md`, open your agent in the `forja` folder and ask `prepare the project in /path/to/project` (see [`AGENTS.md`](AGENTS.md)).
 
 On the `high` track the agent stops at three human review gates: after the spec; after decisions, plan, tasks and visual; and after each implemented story.
 

@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão do formato do `project.md` está no campo `forja:` do cabeçalho; quando ela muda, o agente precisa da versão correspondente de `agents/`.
 
+## [0.2.0] - 2026-11-29
+
+### Adicionado
+- **Kit do projeto:** a última etapa da esteira baixa um `.zip` com `project.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.forja/` e os atalhos de todas as ferramentas. O uso cai para 3 passos: preencher, descompactar, rodar `/forja`.
+- Campos de nome, problema e objetivo sempre visíveis no Resumo.
+- Aviso de campos vazios antes de baixar, com link para cada etapa.
+- Opção "deixar o agente propor" a direção visual.
+
+### Alterado
+- A direção visual não vem mais pré-escolhida; respostas salvas por versões antigas perdem essa marcação.
+- "Prepare o projeto" (caminho sem internet) cria sempre os mesmos arquivos do kit, incluindo `CLAUDE.md`, que o Claude Code precisa para achar o `AGENTS.md`.
+
 ## [0.1.0] - 2026-11-29
 Primeira versão pública. Formato do `project.md`: `forja: 4`.
 

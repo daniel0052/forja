@@ -146,6 +146,7 @@ dialog::backdrop{background:rgba(10,15,20,.5)}
   <div class="actions"><button type="button" class="primary" id="dlgOk">Aplicar resposta</button><button type="button" id="dlgCancel">Cancelar</button></div>
 </div></dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 /* ---------- constants ---------- */
 const FONTS=["Archivo","IBM Plex Sans","Fraunces","Manrope","Space Grotesk","DM Serif Display","Nunito","Inter","Sora"];
@@ -261,7 +262,7 @@ const STEPS=[
  {id:"tech",label:"Técnico"},
  {id:"audience",label:"Público-alvo"},
  {id:"visual",label:"Visual"},
- {id:"export",label:"Exportar"}
+ {id:"export",label:"Baixar kit"}
 ];
 const isHighRisk=()=>state.risk==="high";
 /* factors that need servers, back-end or infrastructure decisions, even in a small project */
@@ -462,18 +463,20 @@ const renderers={
   const pending=STEPS.filter(s=>needsReview(s.id)&&!state.reviewed[s.id]).map(s=>s.label);
   const blocked=pending.length>0;
   const empty=emptyFields();
-  return [stepHeader("Exportar project.md","Salve o arquivo na raiz da pasta do novo projeto. Depois abra seu agente de IA nessa pasta e peça: rode a Forja."),
+  return [stepHeader("Baixar o kit do projeto","O kit traz o project.md e as instruções da Forja para qualquer agente de IA. Descompacte na pasta do projeto e rode /forja."),
    blocked?el("div",{class:"gate"},el("span",{},el("b",{text:"Faltam revisões: "}),pending.join(", "),". No alto risco, o arquivo só sai depois delas.")):null,
    empty.length?el("div",{class:"empty-warn"},el("b",{text:"Campos vazios: "}),el("span",{},empty.map(([label,step],i)=>[i?", ":"",el("button",{type:"button",class:"link",text:label,on:{click:()=>{state.step=STEPS.findIndex(s=>s.id===step);save();render();scrollTo(0,0)}}})]).flat()),
      el("p",{class:"hint",text:"Dá para exportar assim: o agente vai supor e registrar cada um como dúvida. Quanto mais você preencher, menos genérico fica o resultado."})):null,
    el("div",{class:"actions"},
-     el("button",{type:"button",class:"primary",disabled:blocked,text:"Baixar project.md",on:{click:()=>downloadMarkdown(md,status)}}),
+     el("button",{type:"button",class:"primary",disabled:blocked,text:"Baixar kit do projeto (.zip)",on:{click:()=>downloadKit(md,status)}}),
+     el("button",{type:"button",disabled:blocked,text:"Baixar só o project.md",on:{click:()=>downloadMarkdown(md,status)}}),
      el("button",{type:"button",disabled:blocked,text:"Copiar",on:{click:()=>navigator.clipboard.writeText(md).then(()=>status.textContent="Copiado.").catch(()=>{const sel=getSelection(),r=document.createRange();r.selectNodeContents(pre);sel.removeAllRanges();sel.addRange(r);status.textContent="Texto selecionado: use Ctrl+C."})}}),
      el("button",{type:"button",class:"link",text:"Começar outro projeto",on:{click:()=>{state=createState();save();render()}}}),status),
    el("div",{class:"next"},el("b",{text:"Próximos passos"}),
-     el("span",{text:"1. Crie a pasta do novo projeto e salve o project.md na raiz dela."}),
-     el("span",{text:"2. Abra seu agente (Claude Code, Codex, Antigravity, Cursor, Copilot…) na pasta da Forja e peça: prepare o projeto em <caminho da pasta>."}),
-     el("span",{text:"3. Abra o agente na pasta do novo projeto e peça: /forja ou \"rode a Forja\"."})),
+     el("span",{text:"1. Crie a pasta do projeto (ex.: Documentos/meu-projeto) e descompacte o kit dentro dela."}),
+     el("span",{text:"2. Abra seu agente de IA nessa pasta (Claude Code, Codex, Antigravity, Cursor, Copilot…)."}),
+     el("span",{text:"3. Digite /forja (ou peça \"rode a Forja\")."}),
+     el("span",{class:"hint",text:"O kit tem pastas que começam com ponto (.forja, .claude…). Elas podem ficar ocultas no explorador de arquivos; é normal."})),
    pre];
  }
 };
@@ -635,6 +638,47 @@ ${state.questions.length?state.questions.map(q=>`- **${q.question}**\n  ${q.answ
 | Segurança | ${isHighRisk()?"OWASP ASVS nível 2 + todos os controles de security.md":"OWASP ASVS nível 1 + controles mínimos"} |
 | Modelos por papel | ${s.models||"_Automático, conforme orchestration.md._"} |
 ${audienceMd}${visualMd}`;
+}
+/* ---------- project kit: project.md + Forja instructions in one .zip ---------- */
+const RAW_BASE="https://raw.githubusercontent.com/daniel0052/forja/main/";
+const KIT_FILES={
+ ".forja/workflow.md":"agents/workflow.md",
+ ".forja/security.md":"agents/security.md",
+ ".forja/orchestration.md":"agents/orchestration.md",
+ ".claude/commands/forja.md":"adapters/claude/forja.md",
+ ".agents/workflows/forja.md":"adapters/antigravity/forja.md",
+ ".gemini/commands/forja.toml":"adapters/gemini/forja.toml",
+ ".github/prompts/forja.prompt.md":"adapters/copilot/forja.prompt.md",
+ ".cursor/rules/forja.mdc":"adapters/cursor/forja.mdc"
+};
+const KIT_AGENTS_MD="## Forja\nWhen asked for /forja or a Forja step (spec, decisions, plan, tasks, visual, implement <id>), read .forja/workflow.md and follow it.\n";
+const slug=s=>(s||"projeto").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9.]+/g,"-").replace(/^-|-$/g,"")||"projeto";
+/* same folder first (site or local server); file:// blocks fetch, so fall back to the GitHub copy */
+async function fetchForjaFile(path){
+  try{const r=await fetch(path,{cache:"no-store"});if(r.ok)return await r.text()}catch(e){}
+  const r=await fetch(RAW_BASE+path,{cache:"no-store"});
+  if(!r.ok)throw new Error("não consegui ler "+path);
+  return await r.text();
+}
+async function buildKit(md){
+  if(!window.JSZip)throw new Error("o gerador de .zip não carregou; verifique a internet");
+  const zip=new JSZip();
+  zip.file("project.md",md);
+  zip.file("AGENTS.md",KIT_AGENTS_MD);
+  zip.file("CLAUDE.md","Read and follow AGENTS.md.\n");
+  zip.file("GEMINI.md","Read and follow AGENTS.md.\n");
+  const entries=Object.entries(KIT_FILES);
+  const texts=await Promise.all(entries.map(([,src])=>fetchForjaFile(src)));
+  entries.forEach(([dest],i)=>zip.file(dest,texts[i]));
+  return zip.generateAsync({type:"blob"});
+}
+async function downloadKit(md,status){
+  status.className="busy";status.textContent="Montando o kit…";
+  try{
+    const blob=await buildKit(md);const filename=slug(state.name)+"-forja.zip";
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();
+    status.className="status";status.textContent="Kit baixado: "+filename+". Descompacte dentro da pasta do projeto.";
+  }catch(e){status.className="status";status.textContent="Não deu para montar o kit ("+(e&&e.message||"erro")+"). Use Baixar só o project.md e siga o passo alternativo do README."}
 }
 async function downloadMarkdown(md,status){
   try{const downloads=window.claude&&claude.use?await claude.use("downloads"):null;

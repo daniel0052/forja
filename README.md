@@ -13,21 +13,59 @@ Uma esteira no navegador transforma a conversa com o cliente em um `project.md`.
 - **Tipo e tamanho mudam o resultado:** um portfólio pequeno não recebe a burocracia de um sistema grande; um jogo recebe GDD; uma API recebe contrato OpenAPI.
 - **Stack livre:** linguagem, framework, banco, hospedagem e arquitetura são escolha sua. O que ficar em branco o agente propõe em ADR.
 
-## Início rápido
+## Como usar: 3 passos
 
-```bash
-git clone https://github.com/daniel0052/forja.git
-cd forja
-```
-
-Abra `index.html` no navegador (duplo clique, ou `start index.html` no Windows, `open index.html` no macOS, `xdg-open index.html` no Linux) e clique em **Abrir a esteira**.
-
-> Ou use direto pelo site, sem clonar: https://daniel0052.github.io/forja/
-
-## Como usar
+Não precisa clonar nem instalar nada.
 
 ### 1. Preencha a esteira
-A esteira tem até 8 etapas; as que não se aplicam ao tipo e tamanho do projeto são puladas.
+Abra **https://daniel0052.github.io/forja/** e clique em **Abrir a esteira**. Responda as etapas e, no fim, clique em **Baixar kit do projeto (.zip)**.
+
+### 2. Descompacte o kit na pasta do projeto
+Crie uma pasta para o projeto (ex.: `Documentos/meu-portfolio`) e descompacte o kit dentro dela:
+
+```text
+meu-portfolio/
+├─ project.md      suas respostas da esteira
+├─ AGENTS.md       avisa o agente que existe a Forja
+├─ CLAUDE.md  GEMINI.md
+├─ .forja/         as instruções do fluxo
+└─ .claude/ .agents/ .gemini/ .github/ .cursor/   atalho /forja de cada ferramenta
+```
+
+As pastas que começam com ponto podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.
+
+### 3. Abra seu agente na pasta e rode a Forja
+
+| Ferramenta | Como chamar |
+|---|---|
+| Claude Code | `/forja` |
+| Antigravity | `/forja` |
+| Gemini CLI | `/forja` |
+| Copilot (VS Code) | prompt `forja` no chat |
+| Cursor, Codex e outros | "rode a Forja" |
+
+- **Risco baixo:** o agente gera spec, decisões, plano, tarefas e visual de uma vez.
+- **Risco alto:** o agente para em 3 portões para sua revisão: depois da spec; depois de decisões, plano, tarefas e visual; e depois de cada história implementada.
+
+Depois, implemente história por história:
+
+```text
+/forja implement US-01
+```
+
+O agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código. Para refazer só uma parte: `/forja spec`, `/forja decisions`, `/forja plan`, `/forja tasks` ou `/forja visual`.
+
+## Usar sem internet
+Clone o repositório e abra `pipeline.html` no navegador (duplo clique). O kit funciona igual quando há internet para montar o `.zip`. Sem internet, use **Baixar só o project.md** e, com o agente aberto na pasta `forja`, peça:
+
+```text
+prepare o projeto em /caminho/do/projeto
+```
+
+O agente segue o [`AGENTS.md`](AGENTS.md) e copia as instruções para o projeto.
+
+## A esteira em detalhe
+Até 8 etapas; as que não se aplicam ao tipo e tamanho do projeto são puladas.
 
 1. **Tipo e risco:** web, mobile, desktop, jogo, API ou CLI; pequeno, médio ou grande; fatores de risco comuns e próprios do tipo.
 2. **Resumo:** poucas linhas; a IA completa perfis, funcionalidades, regras e perguntas.
@@ -36,40 +74,9 @@ A esteira tem até 8 etapas; as que não se aplicam ao tipo e tamanho do projeto
 5. **Técnico:** stack, arquitetura, formato da spec e agentes.
 6. **Público-alvo:** idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.
 7. **Visual:** seis direções com prévia do seu produto e verificação de contraste.
-8. **Exportar:** baixe ou copie o `project.md`.
+8. **Baixar kit:** o `.zip` com o `project.md` e as instruções; ou só o `project.md`.
 
-**A IA da esteira** funciona por copiar e colar: cada botão mostra um prompt para colar no ChatGPT, Gemini, Claude ou outra LLM, e um campo para colar a resposta. Também dá para preencher tudo à mão. Aberta como artefato dentro do Claude, a IA responde direto na página.
-
-### 2. Prepare a pasta do projeto
-Crie a pasta do novo projeto e salve nela o `project.md`. Abra seu agente **na pasta `forja`** e peça:
-
-```text
-prepare o projeto em /caminho/do/novo-projeto
-```
-
-O agente segue o [`AGENTS.md`](AGENTS.md): copia `agents/` para `.forja/` no projeto, cria o `AGENTS.md` do projeto e os atalhos das ferramentas que o time usa.
-
-### 3. Rode a Forja no projeto
-Abra o agente **na pasta do novo projeto**:
-
-| Ferramenta | Como chamar |
-|---|---|
-| Claude Code | `/forja` |
-| Antigravity | `/forja` (workflow) |
-| Gemini CLI | `/forja` |
-| Copilot (VS Code) | prompt `forja` no chat |
-| Cursor, Codex e outros | "rode a Forja" |
-
-- **Risco baixo:** o agente gera spec, decisões, plano, tarefas e visual de uma vez.
-- **Risco alto:** o agente para em 3 portões para sua revisão: depois da spec; depois de decisões, plano, tarefas e visual; e depois de cada história implementada.
-
-Etapas isoladas: `spec`, `decisions`, `plan`, `tasks`, `visual`.
-
-### 4. Implemente
-```text
-/forja implement US-01
-```
-O agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código.
+**A IA da esteira** funciona por copiar e colar: cada botão mostra um prompt para colar no ChatGPT, Gemini, Claude ou outra LLM, e um campo para colar a resposta. Também dá para preencher tudo à mão. Campos vazios são avisados antes de baixar; o agente supõe e registra cada um como dúvida.
 
 ## O que o agente gera
 

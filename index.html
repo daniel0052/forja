@@ -95,30 +95,22 @@ footer{color:var(--muted);font-size:.85rem}
     <div class="sec-head">
       <span class="eyebrow">Passo a passo</span>
       <h2>Como usar</h2>
-      <p>Cinco passos, do primeiro contato com o cliente até a primeira história implementada.</p>
+      <p>Três passos, sem instalar nada.</p>
     </div>
     <ol class="guide">
       <li><div class="body">
-        <h3>Abra a esteira</h3>
-        <div class="opts">
-          <div class="opt"><b>Pelo site</b><span>Clique em "Abrir a esteira" acima, se você está vendo esta página pelo site do projeto (GitHub Pages).</span></div>
-          <div class="opt"><b>Pelo arquivo no computador</b><span>Na pasta da Forja, dê duplo clique em <code>pipeline.html</code>. Abre em qualquer navegador, no Windows, macOS ou Linux.</span></div>
-        </div>
-        <p class="muted">Cada botão de IA mostra um prompt. Copie, cole no ChatGPT, Gemini, Claude ou outra LLM, e cole a resposta de volta. As respostas ficam salvas só no seu navegador; nada é enviado a nenhum servidor da Forja. Aberta dentro do Claude como artefato, a IA responde direto na página.</p>
+        <h3>Preencha a esteira e baixe o kit</h3>
+        <p>Clique em <b>Abrir a esteira</b>, responda as etapas e, no fim, clique em <b>Baixar kit do projeto (.zip)</b>. O kit traz o <code>project.md</code> com suas respostas e as instruções da Forja para qualquer agente de IA.</p>
+        <p class="muted">Cada botão de IA mostra um prompt: copie, cole no ChatGPT, Gemini, Claude ou outra LLM, e cole a resposta de volta. Também dá para preencher à mão. As respostas ficam só no seu navegador.</p>
       </div></li>
       <li><div class="body">
-        <h3>Preencha com o cliente e baixe o project.md</h3>
-        <p>Escolha tipo, tamanho e risco; escreva o resumo e deixe a IA completar. Na última etapa, clique em <b>Baixar project.md</b> (ou Copiar) e salve o arquivo na raiz da pasta do novo projeto.</p>
+        <h3>Descompacte o kit na pasta do projeto</h3>
+        <p>Crie uma pasta para o projeto (ex.: <code>Documentos/meu-portfolio</code>) e descompacte o kit dentro dela.</p>
+        <p class="muted">Pastas que começam com ponto (<code>.forja</code>, <code>.claude</code>…) podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.</p>
       </div></li>
       <li><div class="body">
-        <h3>Prepare a pasta do projeto com seu agente</h3>
-        <p>Crie a pasta do novo projeto e salve nela o <code>project.md</code>. Depois abra seu agente de IA <b>na pasta da Forja</b>: no terminal, entre na pasta e rode o agente (<code>claude</code>, <code>codex</code>, <code>gemini</code>…); no VS Code, Cursor ou Antigravity, use <b>Abrir pasta</b>. Então peça:</p>
-        <div class="say">prepare o projeto em /caminho/do/novo-projeto</div>
-        <p class="muted">Ele lê o <code>AGENTS.md</code> da Forja, copia as instruções para <code>.forja/</code> no projeto, cria o <code>AGENTS.md</code> do projeto e os atalhos das ferramentas que você usa.</p>
-      </div></li>
-      <li><div class="body">
-        <h3>Rode a Forja no projeto</h3>
-        <p>Abra o agente <b>na pasta do novo projeto</b> e chame a Forja:</p>
+        <h3>Abra seu agente na pasta e rode a Forja</h3>
+        <p>No terminal, entre na pasta e rode o agente (<code>claude</code>, <code>codex</code>, <code>gemini</code>…); no VS Code, Cursor ou Antigravity, use <b>Abrir pasta</b>. Então chame a Forja:</p>
         <div class="tbl"><table>
           <thead><tr><th>Ferramenta</th><th>Como chamar</th></tr></thead>
           <tbody>
@@ -129,13 +121,7 @@ footer{color:var(--muted);font-size:.85rem}
             <tr><td>Cursor, Codex e outros</td><td>"rode a Forja"</td></tr>
           </tbody>
         </table></div>
-        <p class="muted">Sem etapa, o agente gera spec, decisões, plano, tarefas e visual, e para. Também dá para pedir só uma: <code>spec</code>, <code>decisions</code>, <code>plan</code>, <code>tasks</code> ou <code>visual</code>.</p>
-      </div></li>
-      <li><div class="body">
-        <h3>Revise e implemente</h3>
-        <p>Leia os arquivos em <code>docs/</code> e <code>design/</code>. No risco alto, marque cada um como <code>ready</code> antes de seguir. Depois implemente história por história:</p>
-        <div class="say">/forja implement US-01</div>
-        <p class="muted">O agente escreve os testes primeiro, a partir dos critérios de aceite. No risco alto, ele para e mostra testes e diff para você aprovar.</p>
+        <p class="muted">O agente gera spec, decisões, plano, tarefas e visual em <code>docs/</code> e <code>design/</code>. No risco alto, ele para para você revisar. Depois implemente história por história com <code>/forja implement US-01</code>: os testes vêm primeiro, a partir dos critérios de aceite.</p>
       </div></li>
     </ol>
   </section>
@@ -154,7 +140,7 @@ footer{color:var(--muted);font-size:.85rem}
       <li><h3>Técnico</h3><p>Stack, arquitetura, padrões, formato da spec e agentes. Tudo livre.</p></li>
       <li><h3>Público-alvo</h3><p>Idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.</p><span class="ai">IA sugere</span></li>
       <li><h3>Visual</h3><p>Seis direções com prévia do seu próprio produto. Você escolhe uma.</p><span class="ai">IA gera para o público</span></li>
-      <li><h3>Exportar</h3><p>O project.md. No risco alto, só sai com as revisões marcadas.</p></li>
+      <li><h3>Baixar kit</h3><p>O .zip com o project.md e as instruções do agente. No risco alto, só sai com as revisões marcadas.</p></li>
     </ol>
   </section>
 
@@ -195,8 +181,8 @@ footer{color:var(--muted);font-size:.85rem}
 └─ adapters/          <i>atalhos por ferramenta</i></pre>
       <pre class="tree">novo-projeto/         <i>depois do /forja</i>
 ├─ project.md         <i>saída da esteira</i>
-├─ AGENTS.md          <i>regras do projeto</i>
-├─ .forja/            <i>cópia de agents/</i>
+├─ AGENTS.md  CLAUDE.md  GEMINI.md  <i>do kit</i>
+├─ .forja/  .claude/  .agents/  …   <i>do kit</i>
 ├─ docs/
 │  ├─ spec.md  stories/  questions.md
 │  ├─ adr/  data-model.md  plan.md
