@@ -58,6 +58,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rc .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
 .rc.low .tag{color:var(--ok)} .rc.high .tag{color:var(--ember)}
 .rc ul{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}
+.empty-warn{padding:12px 14px;border-radius:10px;background:var(--steel-soft);display:flex;flex-direction:column;gap:6px}
+.empty-warn .link{padding:0}
 .contrast-warn{font-size:.8rem;color:var(--ember);font-weight:600}
 .contrast-ok{font-size:.8rem;color:var(--ok)}
 h3.sub{font-size:.85rem;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -197,7 +199,7 @@ function recomputeRisk(){
 
 /* ---------- state ---------- */
 const STORAGE_KEY="forja-pipeline";
-const createState=()=>({type:"web",size:"",small:{pages:[],content:"",action:""},risk:null,riskFactors:[],summary:"",name:"",client:"",problem:"",goal:"",deadline:"",roles:[],features:[],rules:[],integrations:[],questions:[],actions:[],matrix:{},stack:{front:"",back:"",database:"",hosting:"",architecture:"",patterns:"",tests:"",specFormat:"forja",agents:"auto",models:""},tone:"",brand:"",audience:{...EMPTY_AUDIENCE},directions:DEFAULT_DIRECTIONS,chosenDirection:0,reviewed:{},step:0});
+const createState=()=>({type:"web",size:"",small:{pages:[],content:"",action:""},risk:null,riskFactors:[],summary:"",name:"",client:"",problem:"",goal:"",deadline:"",roles:[],features:[],rules:[],integrations:[],questions:[],actions:[],matrix:{},stack:{front:"",back:"",database:"",hosting:"",architecture:"",patterns:"",tests:"",specFormat:"forja",agents:"auto",models:""},tone:"",brand:"",audience:{...EMPTY_AUDIENCE},directions:DEFAULT_DIRECTIONS,chosenDirection:null,reviewed:{},step:0});
 let state=createState();
 try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved)state=Object.assign(createState(),saved)}catch(e){}
 const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}};
@@ -278,7 +280,8 @@ function canAdvance(i){
   const id=STEPS[i].id;
   if(!isStepActive(id))return true;
   if(id==="type")return !!(state.risk&&state.size&&state.type);
-  if(id==="summary")return state.summary.trim().length>20||!!state.name;
+  if(id==="summary")return state.summary.trim().length>20;
+  if(id==="visual")return state.chosenDirection==="agent"||(Number.isInteger(state.chosenDirection)&&!!state.directions[state.chosenDirection]);
   if(needsReview(id))return !!state.reviewed[id];
   return true;
 }
@@ -347,6 +350,7 @@ const renderers={
   const game=state.type==="game";
   return [stepHeader("Conte o projeto em poucas linhas","A IA completa o resto: perfis, funcionalidades, regras e as perguntas que faltam."),
    el("div",{class:"panel"},
+     field("Nome do projeto",state.name,v=>state.name=v,{placeholder:"Ex.: Portfólio Ana Souza, Agenda Clínica Vida"}),
      field("Resumo do projeto",state.summary,v=>state.summary=v,{area:true,placeholder:EXAMPLE_SUMMARY}),
      el("div",{class:"actions"},el("button",{type:"button",class:"link",text:"Usar exemplo da clínica",on:{click:()=>{state.summary=EXAMPLE_SUMMARY;save();render()}}})),
      el("div",{class:"row"},field("Cliente",state.client,v=>state.client=v),field("Prazo",state.deadline,v=>state.deadline=v,{placeholder:"Ex.: 8 semanas"})),
@@ -356,8 +360,10 @@ const renderers={
      editableList(state.small.pages,game?"Adicionar tela":"Adicionar página",save),
      field("Conteúdo que já existe",state.small.content,v=>state.small.content=v,{area:true,placeholder:"Textos, fotos, logo, projetos, currículo…"}),
      field(game?"Objetivo do jogador":"Ação principal do visitante",state.small.action,v=>state.small.action=v,{placeholder:game?"Ex.: chegar ao fim da fase sem perder as 3 vidas":"Ex.: entrar em contato, baixar o currículo, agendar"})):null,
-   state.name?el("div",{class:"panel"},el("span",{class:"badge",text:"preenchido pela IA, editável"}),
-     field("Nome do projeto",state.name,v=>state.name=v),field("Problema",state.problem,v=>state.problem=v,{area:true}),field("Objetivo mensurável",state.goal,v=>state.goal=v)):null];
+   el("div",{class:"panel"},el("h3",{text:"Problema e objetivo"}),
+     el("p",{class:"hint",text:"Preencha à mão ou deixe a IA completar."}),
+     field("Problema que o projeto resolve",state.problem,v=>state.problem=v,{area:true,placeholder:"Ex.: recrutadores não conseguem ver meus projetos em um só lugar"}),
+     field("Objetivo mensurável",state.goal,v=>state.goal=v,{placeholder:"Ex.: conseguir 3 entrevistas em 2 meses"}))];
  },
  roles(){
   const names=state.roles.map(r=>r.name).filter(Boolean);
@@ -442,7 +448,9 @@ const renderers={
    el("p",{class:"hint",text:audienceLine?"Público considerado: "+audienceLine:"Preencha o público-alvo na etapa anterior para a IA acertar melhor."}),
    el("div",{class:"panel"},el("div",{class:"row"},field("Tom desejado",state.tone,v=>state.tone=v,{placeholder:"Ex.: calmo e confiável, ousado, técnico"}),field("Marca ou referências",state.brand,v=>state.brand=v,{placeholder:"Cores da logo, site de referência…"})),
      aiButton("Gerar 6 direções com IA",async()=>{applyVisual(await askAI(PROMPTS.visual()));render()})),
+   el("p",{class:"hint",text:Number.isInteger(state.chosenDirection)?"Escolhida: "+state.directions[state.chosenDirection].name+".":state.chosenDirection==="agent"?"O agente vai propor a direção a partir do público-alvo e do tom.":"Nenhuma direção escolhida ainda: clique num cartão."}),
    el("div",{class:"dirs"},cards),
+   el("div",{class:"actions"},el("button",{type:"button",class:"link","aria-pressed":String(state.chosenDirection==="agent"),text:state.chosenDirection==="agent"?"✓ O agente vai propor a direção":"Nenhuma me serve: deixar o agente propor",on:{click:()=>{state.chosenDirection="agent";save();render()}}})),
    el("p",{class:"hint",text:"A direção escolhida vai para o project.md como tokens; o agente gera design/tokens.json e uma página de prévia a partir dela."})];
  },
  export(){
@@ -450,8 +458,11 @@ const renderers={
   const pre=el("pre",{text:md});const status=el("span",{class:"status"});
   const pending=STEPS.filter(s=>needsReview(s.id)&&!state.reviewed[s.id]).map(s=>s.label);
   const blocked=pending.length>0;
+  const empty=emptyFields();
   return [stepHeader("Exportar project.md","Salve o arquivo na raiz da pasta do novo projeto. Depois abra seu agente de IA nessa pasta e peça: rode a Forja."),
    blocked?el("div",{class:"gate"},el("span",{},el("b",{text:"Faltam revisões: "}),pending.join(", "),". No alto risco, o arquivo só sai depois delas.")):null,
+   empty.length?el("div",{class:"empty-warn"},el("b",{text:"Campos vazios: "}),el("span",{},empty.map(([label,step],i)=>[i?", ":"",el("button",{type:"button",class:"link",text:label,on:{click:()=>{state.step=STEPS.findIndex(s=>s.id===step);save();render();scrollTo(0,0)}}})]).flat()),
+     el("p",{class:"hint",text:"Dá para exportar assim: o agente vai supor e registrar cada um como dúvida. Quanto mais você preencher, menos genérico fica o resultado."})):null,
    el("div",{class:"actions"},
      el("button",{type:"button",class:"primary",disabled:blocked,text:"Baixar project.md",on:{click:()=>downloadMarkdown(md,status)}}),
      el("button",{type:"button",disabled:blocked,text:"Copiar",on:{click:()=>navigator.clipboard.writeText(md).then(()=>status.textContent="Copiado.").catch(()=>{const sel=getSelection(),r=document.createRange();r.selectNodeContents(pre);sel.removeAllRanges();sel.addRange(r);status.textContent="Texto selecionado: use Ctrl+C."})}}),
@@ -463,6 +474,24 @@ const renderers={
    pre];
  }
 };
+
+/* ---------- empty fields shown before export: [label, step id] ---------- */
+function emptyFields(){
+  const out=[];const add=(cond,label,step)=>{if(cond&&isStepActive(step))out.push([label,step])};
+  const none=l=>!l.filter(Boolean).length;
+  add(!state.name.trim(),"nome do projeto","summary");
+  add(!state.problem.trim(),"problema","summary");
+  add(!state.goal.trim(),"objetivo","summary");
+  if(state.size==="small"){
+    add(none(state.small.pages),state.type==="game"?"telas":"páginas","summary");
+    add(!state.small.content.trim(),"conteúdo existente","summary");
+  }
+  add(none(state.roles.map(r=>r.name)),"perfis","roles");
+  add(none(state.features),state.type==="game"?"mecânicas":"funcionalidades","rules");
+  add(!state.audience.who.trim(),"público-alvo","audience");
+  add(state.chosenDirection==null,"direção visual","visual");
+  return out;
+}
 
 /* ---------- apply AI answers ---------- */
 function applyCompletion(r,isReanalysis){
@@ -494,7 +523,7 @@ function applyVisual(r){
     if(Object.values(colors).some(v=>!v))return null;
     return {name:str(x.name)||"Direção",concept:str(x.concept),colors,display_font:FONTS.includes(x.display_font)?x.display_font:"Archivo",body_font:FONTS.includes(x.body_font)?x.body_font:"Inter",radius:Math.max(0,Math.min(24,parseInt(x.radius)||8)),density:x.density==="compact"?"compact":"comfortable"}}).filter(Boolean);
   if(!directions.length)throw new Error("nenhuma direção válida");
-  state.directions=directions.slice(0,6);state.chosenDirection=0;save();
+  state.directions=directions.slice(0,6);state.chosenDirection=null;save();
 }
 
 /* ---------- markdown ---------- */
@@ -505,7 +534,7 @@ function buildMarkdown(){
   const names=state.roles.map(r=>r.name).filter(Boolean);
   const matrixActions=state.actions.length?state.actions:state.features.filter(Boolean);
   const matrix=matrixActions.length&&names.length?`| Ação | ${names.join(" | ")} |\n|---|${names.map(()=>"---").join("|")}|\n`+matrixActions.map(a=>`| ${a} | ${names.map(n=>(state.matrix[n]||[]).includes(a)?"✔":"").join(" | ")} |`).join("\n"):"_Matriz não gerada._";
-  const d=state.directions[state.chosenDirection]||state.directions[0];
+  const d=Number.isInteger(state.chosenDirection)?state.directions[state.chosenDirection]:null;
   const typeLabel=(TYPES.find(t=>t[0]===state.type)||["","Web"])[1];
   const sizeLabel=(SIZES.find(t=>t[0]===state.size)||["","Médio"])[1];
   const factorList=riskFactorsFor(state.type);
@@ -536,7 +565,11 @@ ${matrix}
 - **Acessibilidade:** ${a.accessibility||"-"}
 - **Deve transmitir:** ${a.feeling||"-"}
 `:"";
-  const visualMd=isStepActive("visual")?`
+  const visualMd=!isStepActive("visual")?"":!d?`
+## Visual
+**Direção escolhida:** _Nenhuma: o agente propõe a partir do público-alvo e do tom._
+Tom: ${state.tone||"-"} · Marca/referências: ${state.brand||"-"}
+`:`
 ## Visual
 **Direção escolhida:** ${d.name}. ${d.concept}
 ${(issues=>issues.length?"**Contraste a corrigir:** "+issues.map(x=>x.label+" "+x.ratio.toFixed(2)+":1").join(", ")+" (mínimo 4,5:1).\n":"")(contrastIssues(d.colors))}Tom: ${state.tone||"-"} · Marca/referências: ${state.brand||"-"}
@@ -544,7 +577,7 @@ ${(issues=>issues.length?"**Contraste a corrigir:** "+issues.map(x=>x.label+" "+
 \`\`\`json
 ${JSON.stringify({colors:d.colors,display_font:d.display_font,body_font:d.body_font,radius:d.radius,density:d.density},null,2)}
 \`\`\`
-`:"";
+`;
   return `---
 forja: 4
 project: ${state.name||"Sem nome"}
@@ -622,7 +655,7 @@ function updateNav(){
   const i=state.step,id=STEPS[i].id;
   document.getElementById("prevBtn").disabled=prevStep(i)<0;
   const next=document.getElementById("nextBtn");next.hidden=nextStep(i)<0;next.disabled=!canAdvance(i);
-  document.getElementById("navinfo").textContent=!canAdvance(i)?(id==="type"?"Escolha tipo, tamanho e risco para continuar":id==="summary"?"Escreva o resumo para continuar":"Marque a revisão para continuar"):stepLabel();
+  document.getElementById("navinfo").textContent=!canAdvance(i)?(id==="type"?"Escolha tipo, tamanho e risco para continuar":id==="summary"?"Escreva o resumo para continuar":id==="visual"?"Clique numa direção para escolher":"Marque a revisão para continuar"):stepLabel();
 }
 function render(){
   document.getElementById("stage").replaceChildren(el("section",{class:"step"},...renderers[STEPS[state.step].id]()));
