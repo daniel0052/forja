@@ -100,7 +100,7 @@ footer{color:var(--muted);font-size:.85rem}
     <ol class="guide">
       <li><div class="body">
         <h3>Preencha a esteira e baixe o kit</h3>
-        <p>Clique em <b>Abrir a esteira</b>, responda as etapas e, no fim, clique em <b>Baixar kit do projeto (.zip)</b>. O kit traz o <code>project.md</code> com suas respostas e as instruções da Forja para qualquer agente de IA.</p>
+        <p>Clique em <b>Abrir a esteira</b>, responda as etapas e, no fim, escolha sua ferramenta de IA e clique em <b>Baixar kit do projeto (.zip)</b>. O kit traz o <code>project.md</code> com suas respostas, a pasta <code>.forja/</code> com as instruções e o atalho <code>/forja</code> da sua ferramenta.</p>
         <p class="muted">Cada botão de IA mostra um prompt: copie, cole no ChatGPT, Gemini, Claude ou outra LLM, e cole a resposta de volta. Também dá para preencher à mão. As respostas ficam só no seu navegador.</p>
       </div></li>
       <li><div class="body">
@@ -182,7 +182,8 @@ footer{color:var(--muted);font-size:.85rem}
       <pre class="tree">novo-projeto/         <i>depois do /forja</i>
 ├─ project.md         <i>saída da esteira</i>
 ├─ AGENTS.md  CLAUDE.md  GEMINI.md  <i>do kit</i>
-├─ .forja/  .claude/  .agents/  …   <i>do kit</i>
+├─ .forja/            <i>instruções e adapters/</i>
+├─ .agents/ ou .claude/ …  <i>só o atalho escolhido</i>
 ├─ docs/
 │  ├─ spec.md  stories/  questions.md
 │  ├─ adr/  data-model.md  plan.md

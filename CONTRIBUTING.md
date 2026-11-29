@@ -2,6 +2,8 @@
 
 Obrigado pelo interesse. A Forja é só HTML, Markdown e JavaScript sem dependências: não há build nem instalação.
 
+> Para **usar** a Forja num projeto seu, não faça fork nem clone: use **Use this template** (veja o README). Fork e clone são para contribuir com a própria Forja, via pull request.
+
 ## Onde mexer
 | Quero mudar… | Arquivo |
 |---|---|

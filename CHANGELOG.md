@@ -5,7 +5,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 ## [0.2.0] - 2026-11-29
 
 ### Adicionado
-- **Kit do projeto:** a última etapa da esteira baixa um `.zip` com `project.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.forja/` e os atalhos de todas as ferramentas. O uso cai para 3 passos: preencher, descompactar, rodar `/forja`.
+- **Kit do projeto:** a última etapa da esteira baixa um `.zip` com `project.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` e `.forja/` (instruções e `adapters/`), mais só o atalho `/forja` da ferramenta escolhida. O uso cai para 3 passos: preencher, descompactar, rodar `/forja`.
 - Campos de nome, problema e objetivo sempre visíveis no Resumo.
 - Aviso de campos vazios antes de baixar, com link para cada etapa.
 - Opção "deixar o agente propor" a direção visual.

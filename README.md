@@ -18,21 +18,27 @@ Uma esteira no navegador transforma a conversa com o cliente em um `project.md`.
 Não precisa clonar nem instalar nada.
 
 ### 1. Preencha a esteira
-Abra **https://daniel0052.github.io/forja/** e clique em **Abrir a esteira**. Responda as etapas e, no fim, clique em **Baixar kit do projeto (.zip)**.
+Abra **https://daniel0052.github.io/forja/** e clique em **Abrir a esteira**. Responda as etapas e, no fim, escolha a ferramenta de IA que vai usar e clique em **Baixar kit do projeto (.zip)**.
 
 ### 2. Descompacte o kit na pasta do projeto
 Crie uma pasta para o projeto (ex.: `Documentos/meu-portfolio`) e descompacte o kit dentro dela:
 
 ```text
 meu-portfolio/
-├─ project.md      suas respostas da esteira
-├─ AGENTS.md       avisa o agente que existe a Forja
-├─ CLAUDE.md  GEMINI.md
-├─ .forja/         as instruções do fluxo
-└─ .claude/ .agents/ .gemini/ .github/ .cursor/   atalho /forja de cada ferramenta
+├─ project.md                 suas respostas da esteira
+├─ AGENTS.md                  avisa o agente que existe a Forja
+├─ CLAUDE.md  GEMINI.md       o mesmo aviso, para Claude Code e Gemini
+├─ .forja/                    tudo da Forja fica aqui
+│  ├─ workflow.md  security.md  orchestration.md
+│  └─ adapters/               atalhos de todas as ferramentas
+└─ .agents/workflows/forja.md atalho /forja só da ferramenta escolhida (aqui, Antigravity)
 ```
 
-As pastas que começam com ponto podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.
+O atalho precisa ficar fora de `.forja/` porque cada ferramenta só procura no lugar dela (Claude Code em `.claude/commands/`, Antigravity em `.agents/workflows/`, Gemini em `.gemini/commands/`, Copilot em `.github/prompts/`, Cursor em `.cursor/rules/`). Escolhendo "Codex ou outra", o kit não traz atalho e você pede "rode a Forja".
+
+O que **não** vem para o projeto: a esteira, o README, a licença e o resto do repositório da Forja. Eles são a ferramenta; o projeto recebe só o que o agente lê.
+
+Pastas que começam com ponto podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.
 
 ### 3. Abra seu agente na pasta e rode a Forja
 
@@ -55,8 +61,26 @@ Depois, implemente história por história:
 
 O agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código. Para refazer só uma parte: `/forja spec`, `/forja decisions`, `/forja plan`, `/forja tasks` ou `/forja visual`.
 
+## Começar um projeto a partir do modelo
+A Forja é um **repositório modelo**: serve para criar projetos, não para receber o código deles. Para ter a esteira e as instruções dentro do seu projeto, crie um repositório novo a partir dela:
+
+- **Pelo GitHub:** botão **Use this template → Create a new repository**.
+- **Pelo terminal** (GitHub CLI):
+
+  ```bash
+  gh repo create meu-projeto --template daniel0052/forja --private --clone
+  ```
+
+O repositório novo é seu, sem o histórico da Forja e sem ligação com ela: seus pushes vão para o seu projeto.
+
+> **Não use `git clone` da Forja para começar um projeto.** O clone fica ligado a este repositório (`origin`). Se já clonou, desligue antes de qualquer push:
+> ```bash
+> git remote remove origin
+> ```
+> Use `git clone` só para contribuir com a própria Forja (veja [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Usar sem internet
-Clone o repositório e abra `pipeline.html` no navegador (duplo clique). O kit funciona igual quando há internet para montar o `.zip`. Sem internet, use **Baixar só o project.md** e, com o agente aberto na pasta `forja`, peça:
+Crie seu projeto a partir do modelo (seção acima) e abra `pipeline.html` no navegador (duplo clique). O kit funciona igual quando há internet para montar o `.zip`. Sem internet, use **Baixar só o project.md** e, com o agente aberto na pasta `forja`, peça:
 
 ```text
 prepare o projeto em /caminho/do/projeto
