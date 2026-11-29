@@ -16,13 +16,13 @@ Uma esteira no navegador transforma a conversa com o cliente em um `project.md`.
 ## Início rápido
 
 ```bash
-git clone https://github.com/<seu-usuario>/forja.git
+git clone https://github.com/daniel0052/forja.git
 cd forja
 ```
 
 Abra `index.html` no navegador (duplo clique, ou `start index.html` no Windows, `open index.html` no macOS, `xdg-open index.html` no Linux) e clique em **Abrir a esteira**.
 
-> Se o repositório tiver o GitHub Pages ativo, dá para usar a esteira direto pelo site do projeto, sem clonar.
+> Ou use direto pelo site, sem clonar: https://daniel0052.github.io/forja/
 
 ## Como usar
 

@@ -8,7 +8,7 @@ A browser-based pipeline turns the client conversation into a `project.md`. Any 
 
 ## Quick start
 ```bash
-git clone https://github.com/<your-user>/forja.git
+git clone https://github.com/daniel0052/forja.git
 cd forja
 ```
 Open `index.html` in a browser and click **Abrir a esteira** (open the pipeline).
