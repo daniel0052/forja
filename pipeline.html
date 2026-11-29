@@ -201,7 +201,10 @@ function recomputeRisk(){
 const STORAGE_KEY="forja-pipeline";
 const createState=()=>({type:"web",size:"",small:{pages:[],content:"",action:""},risk:null,riskFactors:[],summary:"",name:"",client:"",problem:"",goal:"",deadline:"",roles:[],features:[],rules:[],integrations:[],questions:[],actions:[],matrix:{},stack:{front:"",back:"",database:"",hosting:"",architecture:"",patterns:"",tests:"",specFormat:"forja",agents:"auto",models:""},tone:"",brand:"",audience:{...EMPTY_AUDIENCE},directions:DEFAULT_DIRECTIONS,chosenDirection:null,reviewed:{},step:0});
 let state=createState();
-try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved)state=Object.assign(createState(),saved)}catch(e){}
+/* stateVersion 2: the visual direction is no longer pre-selected; older saved answers had 0 by default */
+const STATE_VERSION=2;
+try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved){state=Object.assign(createState(),saved);if(!saved.stateVersion)state.chosenDirection=null}}catch(e){}
+state.stateVersion=STATE_VERSION;
 const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}};
 
 /* ---------- AI: built-in Claude, or any LLM via copy/paste ---------- */
