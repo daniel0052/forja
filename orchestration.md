@@ -9,7 +9,7 @@ A Forja divide o trabalho em **papéis**. Um único agente pode fazer todos em s
 ## Papéis
 | Papel | Faz | Lê | Escreve | Modelo sugerido |
 |---|---|---|---|---|
-| Analyst | spec, histórias, critérios de aceite, dúvidas | project.md | docs/spec.md, docs/stories/, docs/questions.md | forte (raciocínio) |
+| Analyst | spec, histórias, critérios de aceite, dúvidas | project.md | docs/spec.md, docs/stories/, docs/content.md, docs/questions.md | forte (raciocínio) |
 | Architect | ADRs, modelo de dados, plano | spec | docs/adr/, docs/data-model.md, docs/plan.md | forte |
 | Designer | tokens e prévia a partir do público e da direção escolhida | project.md (Público-alvo, Visual) | design/ | médio |
 | Planner | quebra em tarefas pequenas com dependências | spec, plan | docs/tasks.md | médio |
@@ -20,7 +20,7 @@ A Forja divide o trabalho em **papéis**. Um único agente pode fazer todos em s
 Use o modelo mais forte onde um erro custa caro (requisito, arquitetura, segurança, revisão) e o mais rápido no trabalho mecânico. O usuário pode fixar modelos na seção **Técnico** do `project.md`; se não fixar, siga a coluna acima com os modelos disponíveis na ferramenta.
 
 ## Ordem e paralelismo
-1. Analyst (sozinho: tudo depende dele).
+1. Analyst (sozinho: tudo depende dele), incluindo `clarify`: as perguntas ao usuário são feitas antes de qualquer outro papel começar.
 2. Architect e Designer **em paralelo**.
 3. Planner.
 4. Implementers **em paralelo**, só em tarefas sem dependência entre si e que não mexem nos mesmos arquivos. Cada um num branch ou worktree próprio quando possível.
@@ -29,7 +29,7 @@ Use o modelo mais forte onde um erro custa caro (requisito, arquitetura, seguran
 ## Regras de passagem
 - Cada papel só começa quando o anterior deixou seus arquivos no repositório. Nada é passado só "de memória".
 - Um papel nunca edita arquivo de outro papel; se discordar, registra em `docs/questions.md`.
-- **Trilha `low`:** os papéis seguem direto; os revisores rodam e corrigem sozinhos.
+- **Trilha `low`:** os papéis seguem direto, pausando só na etapa `clarify` para o usuário responder as perguntas; os revisores rodam e corrigem sozinhos.
 - **Trilha `high`:** use os 3 portões do `workflow.md`: depois do Analyst; depois de Architect, Designer e Planner juntos; e depois de cada PR. Os revisores só apontam; quem aprova é o humano.
 
 ## Sem suporte a vários agentes

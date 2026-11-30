@@ -60,24 +60,27 @@ meu-projeto/
 | Copilot (VS Code) | prompt `forja` no chat |
 | Cursor, Codex e outros | "rode a Forja" |
 
-- **Risco baixo:** o agente gera spec, decisões, plano, tarefas e visual de uma vez.
-- **Risco alto:** o agente para em 3 portões para sua revisão: depois da spec; depois de decisões, plano, tarefas e visual; e depois de cada história implementada.
+O agente sempre segue a mesma ordem: **gera a spec → pergunta o que faltar → gera decisões, plano, tarefas e visual → para**. Você não precisa saber tudo na esteira: o que ficou em branco ele pergunta depois, com exemplos, e só segue para as tarefas quando você responder. O código só começa quando você pedir `/forja implement US-01`.
 
-Depois, implemente história por história com `/forja implement US-01`: o agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código. Para refazer só uma parte: `/forja spec`, `decisions`, `plan`, `tasks` ou `visual`.
+- **Risco baixo:** depois das perguntas, o agente gera decisões, plano, tarefas e visual sem pedir aprovação.
+- **Risco alto:** além das perguntas, o agente para em 3 portões para sua revisão: depois da spec; depois de decisões, plano, tarefas e visual; e depois de cada história implementada.
+
+Na implementação, o agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código, uma história por vez. Etapas isoladas: `/forja spec`, `clarify` (perguntas), `decisions`, `plan`, `tasks` ou `visual`.
 
 Pastas que começam com ponto podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.
 
 ## A esteira em detalhe
-Até 8 etapas; as que não se aplicam ao tipo e tamanho do projeto são puladas.
+Até 9 etapas; as que não se aplicam ao tipo e tamanho do projeto são puladas.
 
 1. **Tipo e risco:** web, mobile, desktop, jogo, API ou CLI; pequeno, médio ou grande; fatores de risco comuns e próprios do tipo.
 2. **Resumo:** poucas linhas; a IA completa perfis, funcionalidades, regras e perguntas.
 3. **Perfis e permissões:** matriz de quem pode fazer o quê.
 4. **Escopo e regras:** funcionalidades, regras de negócio, integrações e respostas às perguntas da IA.
-5. **Técnico:** stack, arquitetura, formato da spec e agentes.
-6. **Público-alvo:** idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.
-7. **Visual:** seis direções com prévia do seu produto e verificação de contraste.
-8. **Baixar kit:** o `.zip` com o `project.md` e as instruções; ou só o `project.md`.
+5. **Conteúdo:** páginas, textos, itens em destaque, listas e links públicos. Conteúdo é spec: o agente não inventa; o que faltar vira campo em branco em `docs/content.md` e bloqueia as telas que dependem dele.
+6. **Técnico:** stack, arquitetura, formato da spec e agentes.
+7. **Público-alvo:** idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.
+8. **Visual:** seis direções com prévia do seu produto e verificação de contraste.
+9. **Salvar:** o `.zip` com o `project.md` e as instruções; ou só o `project.md`.
 
 **A IA da esteira** funciona por copiar e colar: cada botão mostra um prompt para colar no ChatGPT, Gemini, Claude ou outra LLM, e um campo para colar a resposta. Também dá para preencher tudo à mão. Campos vazios são avisados antes de baixar; o agente supõe e registra cada um como dúvida.
 
@@ -89,7 +92,7 @@ novo-projeto/
 ├─ AGENTS.md           regras do projeto para qualquer agente
 ├─ .forja/             instruções da Forja
 ├─ docs/
-│  ├─ spec.md  stories/  questions.md  dashboard.md
+│  ├─ spec.md  stories/  content.md  questions.md  dashboard.md
 │  ├─ adr/  data-model.md  plan.md  security.md  tasks.md
 │  ├─ api/openapi.yaml web com back-end e API
 │  └─ gdd.md  playtest.md   jogos

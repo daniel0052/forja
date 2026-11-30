@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão do formato do `project.md` está no campo `forja:` do cabeçalho; quando ela muda, o agente precisa da versão correspondente das instruções em `.forja/`.
 
+## [0.4.0] - 2026-11-29
+
+### Adicionado
+- **Etapa `clarify` e ordem fixa** em qualquer trilha: spec → perguntas ao usuário no chat (em lotes, com sugestões de resposta) → decisões, plano, tarefas e visual → implementação só quando o usuário pedir. A trilha baixa deixa de seguir sozinha com suposições; ela só dispensa a aprovação de cada documento.
+- **Etapa Conteúdo na esteira** (web, mobile, desktop e jogo): páginas, textos, itens em destaque, listas e links públicos. Só avança com conteúdo ou marcando "vou completar depois".
+- **`docs/content.md`** como fonte da verdade do que o produto mostra. Campos faltando ficam em branco, nunca inventados; as histórias citam a seção que exibem e o código deriva os dados dele.
+- **Conteúdo faltando bloqueia** a implementação das histórias que dependem dele, mesmo na trilha baixa: o agente monta estrutura e layout, mostra um aviso visível na tela e lista o que falta.
+- Coluna "Bloqueia" em `docs/questions.md`.
+
+Motivo: num portfólio gerado com o `project.md` sem conteúdo, o agente seguiu com textos de exemplo, porque conteúdo vazio virava só mais uma dúvida, sem peso de spec.
+
 ## [0.3.0] - 2026-11-29
 
 ### Alterado
