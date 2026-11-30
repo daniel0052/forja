@@ -18,7 +18,7 @@ Este repositório nasceu do modelo **[Forja](https://github.com/daniel0052/forja
 | Copilot (VS Code) | prompt `forja` no chat |
 | Cursor, Codex e outros | "rode a Forja" |
 
-O agente gera `docs/` e `design/` e, depois, código com `/forja implement US-01`.
+O agente sempre segue a mesma ordem: **gera a spec → pergunta o que faltar → gera decisões, plano, tarefas e visual → para**. Você não precisa saber tudo na esteira: o que ficou em branco ele pergunta depois, com exemplos, e só segue para as tarefas quando você responder. O código só começa quando você pedir `/forja implement US-01`.
 
 ## O que já vem pronto
 

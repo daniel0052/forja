@@ -128,7 +128,7 @@ footer{color:var(--muted);font-size:.85rem}
             <tr><td>Cursor, Codex e outros</td><td>"rode a Forja"</td></tr>
           </tbody>
         </table></div>
-        <p class="muted">O agente gera spec, decisões, plano, tarefas e visual em <code>docs/</code> e <code>design/</code>. No risco alto, ele para para você revisar. Depois implemente história por história com <code>/forja implement US-01</code>: os testes vêm primeiro, a partir dos critérios de aceite.</p>
+        <p class="muted">Ordem fixa: o agente gera a spec, <b>pergunta o que faltar</b> (com exemplos), gera decisões, plano, tarefas e visual, e para. Você não precisa saber tudo na esteira. O código só começa quando você pedir <code>/forja implement US-01</code>, com os testes primeiro.</p>
       </div></li>
     </ol>
   </section>
@@ -136,7 +136,7 @@ footer{color:var(--muted);font-size:.85rem}
   <section>
     <div class="sec-head">
       <span class="eyebrow">A esteira</span>
-      <h2>Oito etapas, só as que fazem sentido</h2>
+      <h2>Nove etapas, só as que fazem sentido</h2>
       <p>Etapas que não se aplicam ao tipo ou tamanho do projeto são puladas. Um portfólio pequeno passa por seis; uma API não tem etapa visual.</p>
     </div>
     <ol class="rail">
@@ -144,6 +144,7 @@ footer{color:var(--muted);font-size:.85rem}
       <li><h3>Resumo</h3><p>Poucas linhas sobre o projeto. No pequeno, também páginas, conteúdo e ação principal.</p><span class="ai">IA completa o projeto</span></li>
       <li><h3>Perfis e permissões</h3><p>Quem usa e o que cada perfil pode fazer, numa matriz.</p><span class="ai">IA gera matriz e regras</span></li>
       <li><h3>Escopo e regras</h3><p>Funcionalidades, regras de negócio e respostas às perguntas da IA.</p><span class="ai">IA reanalisa</span></li>
+      <li><h3>Conteúdo</h3><p>Páginas, textos, itens, listas e links. O agente não inventa: o que faltar fica em branco e bloqueia as telas que dependem dele.</p></li>
       <li><h3>Técnico</h3><p>Stack, arquitetura, padrões, formato da spec e agentes. Tudo livre.</p></li>
       <li><h3>Público-alvo</h3><p>Idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.</p><span class="ai">IA sugere</span></li>
       <li><h3>Visual</h3><p>Seis direções com prévia do seu próprio produto. Você escolhe uma.</p><span class="ai">IA gera para o público</span></li>
@@ -164,8 +165,8 @@ footer{color:var(--muted);font-size:.85rem}
         <ul><li><b>Pequeno:</b> spec curta, um arquivo de decisões, um agente</li><li><b>Médio:</b> spec completa, ADRs principais, papéis em sequência</li><li><b>Grande:</b> tudo, com vários agentes em paralelo</li></ul></div>
     </div>
     <div class="tracks">
-      <div class="track low"><h3>Risco baixo · a IA faz por mim</h3>
-        <ul><li>Sem portões: o agente segue sozinho</li><li>Testes de fumaça</li><li>OWASP ASVS nível 1 e controles mínimos</li></ul></div>
+      <div class="track low"><h3>Risco baixo · a IA conduz, eu respondo</h3>
+        <ul><li>Você responde as perguntas; não aprova cada documento</li><li>Testes de fumaça</li><li>OWASP ASVS nível 1 e controles mínimos</li></ul></div>
       <div class="track high"><h3>Risco alto · eu reviso e aprovo</h3>
         <ul><li>Perfis e regras aprovados na esteira</li><li>Spec aprovada antes do código; testes e diff revisados em todo PR</li><li>OWASP ASVS nível 2, LGPD e revisor de segurança</li></ul></div>
     </div>
@@ -193,7 +194,7 @@ footer{color:var(--muted);font-size:.85rem}
 ├─ README.md          <i>README do projeto</i>
 ├─ .forja/  .claude/ …  <i>como antes</i>
 ├─ docs/
-│  ├─ spec.md  stories/  questions.md
+│  ├─ spec.md  stories/  content.md  questions.md
 │  ├─ adr/  data-model.md  plan.md
 │  ├─ security.md  tasks.md  dashboard.md
 │  ├─ api/openapi.yaml <i>web com back-end e API</i>
