@@ -10,7 +10,7 @@ Uma esteira no navegador transforma a conversa com o cliente em um `project.md`.
 - **Todo projeto passa pelo mesmo caminho:** escopo, regras de negócio, perfis e permissões, stack, público-alvo, visual e segurança, sempre no mesmo formato.
 - **O rigor acompanha o risco:** projeto de baixo risco a IA conduz sozinha; projeto de alto risco tem portões onde você revisa spec, testes e diff.
 - **Spec-driven:** cada critério de aceite vira teste antes do código, e cada decisão técnica vira ADR.
-- **Tipo e tamanho mudam o resultado:** um portfólio pequeno não recebe a burocracia de um sistema grande; um jogo recebe GDD; uma API recebe contrato OpenAPI.
+- **Tipo e tamanho mudam o resultado:** uma landing page pequena não recebe a burocracia de um sistema grande; um jogo recebe GDD com direção de arte em vez de tokens de site; uma API recebe contrato OpenAPI.
 - **Stack livre:** linguagem, framework, banco, hospedagem e arquitetura são escolha sua. O que ficar em branco o agente propõe em ADR.
 
 ## Como usar
@@ -79,7 +79,7 @@ Até 9 etapas; as que não se aplicam ao tipo e tamanho do projeto são puladas.
 5. **Conteúdo:** páginas, textos, itens em destaque, listas e links públicos. Conteúdo é spec: o agente não inventa; o que faltar vira campo em branco em `docs/content.md` e bloqueia as telas que dependem dele.
 6. **Técnico:** stack, arquitetura, formato da spec e agentes.
 7. **Público-alvo:** idade, contexto, dispositivo, familiaridade com tecnologia, acessibilidade.
-8. **Visual:** seis direções com prévia do seu produto e verificação de contraste.
+8. **Visual:** seis direções com prévia do seu produto e verificação de contraste. Jogos pulam esta etapa: a direção de arte é definida com o agente, no GDD.
 9. **Salvar:** o `.zip` com o `project.md` e as instruções; ou só o `project.md`.
 
 **A IA da esteira** funciona por copiar e colar: cada botão mostra um prompt para colar no ChatGPT, Gemini, Claude ou outra LLM, e um campo para colar a resposta. Também dá para preencher tudo à mão. Campos vazios são avisados antes de baixar; o agente supõe e registra cada um como dúvida.

@@ -71,7 +71,7 @@ Um projeto `small` com fator de risco que exige infraestrutura (ex.: `online`, `
 | `web` | Páginas, rotas, SEO | Unitário, integração, E2E no navegador | Tokens + `design/preview.html` | OWASP Top 10 |
 | `mobile` | Telas, navegação, modo offline, permissões do aparelho, publicação nas lojas | Unitário, UI, dispositivo ou emulador | Tokens + prévia das telas principais | OWASP MASVS, armazenamento seguro |
 | `desktop` | Sistemas operacionais alvo, instalador, atualização automática, arquivos locais | Unitário, integração, empacotamento em cada SO | Tokens + prévia das janelas | Assinatura do executável, atualização segura |
-| `game` | **GDD** em `docs/gdd.md`: conceito, loop principal, mecânicas, controles, progressão, fases, vitória e derrota, áudio, metas de desempenho (FPS) | Unitário da lógica, cenas de teste, checklist de playtest por mecânica | Direção de arte, paleta, tipografia de HUD e menus em `design/` | Se online: validação no servidor e anti-trapaça; saves sem dados pessoais |
+| `game` | **GDD** em `docs/gdd.md`: conceito, loop principal, mecânicas, controles, progressão, fases, vitória e derrota, áudio, metas de desempenho (FPS) | Unitário da lógica, cenas de teste, checklist de playtest por mecânica | Sem tokens nem prévia web: seção **Direção de arte** no GDD (ver etapa 5) | Se online: validação no servidor e anti-trapaça; saves sem dados pessoais |
 | `api` | Contrato em `docs/api/openapi.yaml` (ou schema GraphQL), versionamento, formato de erro único, paginação, limites | Contrato (a partir do OpenAPI), integração com banco real em container, carga básica | Nenhum (pula `design/`) | OWASP API Security Top 10 |
 | `cli` | Comandos, flags, entradas e saídas, códigos de erro | Unitário e testes de comando com saída esperada | Nenhum (pula `design/`) | Arquivos e argumentos de entrada não confiáveis |
 
@@ -132,8 +132,18 @@ Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa
 - Se a seção **Visual** disser que nenhuma direção foi escolhida, proponha uma a partir do **Público-alvo** e do tom, explicando a escolha em `tokens.json`.
 - `design/tokens.json`: a partir do bloco JSON da seção **Visual** (`colors`, `display_font`, `body_font`, `radius`, `density`). Derive a outra versão (clara ou escura) com o mesmo contraste, salvo quando o produto tem um visual único por escolha (ex.: jogo noturno, terminal): aí crie uma variante para telas secundárias e registre o motivo em `tokens.json`. **Verifique o contraste** (WCAG): texto/fundo, muted/fundo e texto sobre accent com pelo menos 4,5:1; se algum falhar, ajuste a cor mínima necessária e registre em `tokens.json` o valor original, o novo e as razões. Ajuste ao **Público-alvo**: tecnologia baixa ou idade avançada pede texto base de 18px ou mais, alvos de toque de 44px e contraste AA; uso principal no celular pede layout mobile-first.
 - `design/preview.html`: página única com paleta, tipografia e componentes base (botão, campo, card, tabela, alerta) usando só os tokens.
+- **Jogo (`game`):** não gere `tokens.json` nem `preview.html`; a esteira não tem etapa visual para jogos. A direção de arte é definida com o usuário: no `clarify`, pergunte estilo (ex.: 3D low poly, estilizado, realista, pixel art), câmera, clima e iluminação, jogos ou filmes de referência, HUD e menus, e origem dos assets (pacotes prontos, modelos próprios, fotos), sempre com sugestões coerentes com o GDD. Registre as respostas na seção **Direção de arte** de `docs/gdd.md`, com uma lista de assets necessários por fase. Sem resposta, a direção de arte fica como pergunta aberta e bloqueia só as histórias de arte, não as de mecânica.
 - `AGENTS.md` do projeto: **edite, não substitua**. Mantenha intacta a seção `## Forja` que veio com o modelo ou o kit (e qualquer conteúdo que já existia) e acrescente acima dela: stack, comandos de build/teste, convenções, regras da trilha e as regras deste arquivo que valem no dia a dia. Se `CLAUDE.md` e `GEMINI.md` não existirem, crie com uma linha: `Read and follow AGENTS.md.`
-- `README.md` da raiz: se ainda for o do modelo ("Projeto criado com a Forja"), substitua por um README do projeto (o que é, como rodar, como testar), com uma linha no fim: "Criado com a [Forja](https://github.com/daniel0052/forja)." Não mexa em `.forja/`.
+- `README.md` da raiz: depois de gerar as histórias, se ainda for o do modelo ("Projeto criado com a Forja"), substitua por um README do projeto, nesta ordem:
+  1. Nome e uma frase do que é (jogo: o gênero e o gancho).
+  2. Selos (badges, ex.: shields.io) com ícone de cada tecnologia da stack e das ferramentas principais (linguagem, framework ou engine, banco, hospedagem, plataforma); só o que estiver decidido.
+  3. **Sobre:** problema e objetivo (jogo: premissa e loop principal).
+  4. **Escopo:** o que entra nesta versão (funcionalidades ou mecânicas, com os ids das histórias) e o que fica fora.
+  5. **Stack e arquitetura:** tabela curta, com link para as ADRs.
+  6. **Como rodar** e **como testar**, com os comandos (ou "a definir" até existir código).
+  7. **Status:** fase atual e link para `docs/tasks.md`, `docs/spec.md` (e `docs/gdd.md` em jogo).
+  8. Uma linha no fim: "Criado com a [Forja](https://github.com/daniel0052/forja)."
+  Mantenha atualizado: ao concluir histórias em `implement`, atualize Escopo e Status. Não mexa em `.forja/`.
 - `docs/dashboard.md`: resumo de uma tela (trilha, stack, nº de FR/histórias/tarefas, dúvidas abertas).
 
 Ao fim da etapa 5, pare em qualquer trilha: liste o que gerou e indique a primeira história para `implement`. Trilha `high`: também é o portão 2, aguardando aprovação dos documentos.

@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão do formato do `project.md` está no campo `forja:` do cabeçalho; quando ela muda, o agente precisa da versão correspondente das instruções em `.forja/`.
 
+## [0.5.0] - 2026-11-30
+
+### Alterado
+- **README do projeto completo:** depois das histórias, o agente troca o README do modelo por um com selos (ícones) da stack, sobre, escopo com ids das histórias, stack e arquitetura, como rodar e testar, e status; e o mantém atualizado em `implement`.
+- **Jogos sem etapa visual:** a esteira não pede direções de cor e fonte para jogos. A direção de arte (estilo, câmera, clima, referências, HUD, assets) é definida com o agente no `clarify` e registrada no GDD.
+- **Exemplos genéricos na esteira:** os exemplos de conteúdo deixam de ser de portfólio e de pessoa real.
+
 ## [0.4.0] - 2026-11-29
 
 ### Adicionado
