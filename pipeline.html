@@ -165,7 +165,7 @@ const DEFAULT_DIRECTIONS=[
 ];
 const EMPTY_AUDIENCE={who:"",age:"",context:"",device:"",tech:"",accessibility:"",feeling:""};
 const TYPES=[["web","Web"],["mobile","Mobile"],["desktop","Desktop"],["game","Jogo"],["api","API / back-end"],["cli","CLI / automação"]];
-const SIZES=[["small","Pequeno","Portfólio, landing, site institucional, protótipo, jogo de game jam"],["medium","Médio","Alguns perfis e módulos, um time pequeno"],["large","Grande","Muitos módulos, equipe, longa duração"]];
+const SIZES=[["small","Pequeno","Landing, site institucional, portfólio, protótipo, jogo curto"],["medium","Médio","Alguns perfis e módulos, um time pequeno"],["large","Grande","Muitos módulos, equipe, longa duração"]];
 const TECH_FIELDS={
  web:{l1:"Front-end",p1:"Next.js, Vue, Astro…",l2:"Back-end",p2:"Node, .NET, Django… ou nenhum",l4:"Hospedagem",p4:"Vercel, Netlify, AWS, VPS…"},
  mobile:{l1:"Framework",p1:"Flutter, React Native, Kotlin, Swift",l2:"Back-end",p2:"Firebase, Supabase, API própria",l4:"Distribuição",p4:"Google Play, App Store, interno"},
@@ -278,7 +278,7 @@ function isStepActive(id){
   if(state.size==="small"&&id==="tech"&&state.type!=="api"&&!needsInfra())return false;
   if(["game","cli"].includes(state.type)&&id==="roles")return false;
   if(state.type==="api"&&["audience","visual"].includes(id))return false;
-  if(state.type==="cli"&&id==="visual")return false;
+  if(["cli","game"].includes(state.type)&&id==="visual")return false;
   if(id==="content"&&!["web","mobile","desktop","game"].includes(state.type))return false;
   return true;
 }
@@ -363,7 +363,7 @@ const renderers={
   const game=state.type==="game";
   return [stepHeader("Conte o projeto em poucas linhas","A IA completa o resto: perfis, funcionalidades, regras e as perguntas que faltam."),
    el("div",{class:"panel"},
-     field("Nome do projeto",state.name,v=>state.name=v,{placeholder:"Ex.: Portfólio Ana Souza, Agenda Clínica Vida"}),
+     field("Nome do projeto",state.name,v=>state.name=v,{placeholder:"Ex.: Agenda Clínica Vida, Loja Pão Nosso"}),
      field("Resumo do projeto",state.summary,v=>state.summary=v,{area:true,placeholder:EXAMPLE_SUMMARY}),
      el("div",{class:"actions"},el("button",{type:"button",class:"link",text:"Usar exemplo da clínica",on:{click:()=>{state.summary=EXAMPLE_SUMMARY;save();render()}}})),
      el("div",{class:"row"},field("Cliente",state.client,v=>state.client=v),field("Prazo",state.deadline,v=>state.deadline=v,{placeholder:"Ex.: 8 semanas"})),
@@ -418,20 +418,20 @@ const renderers={
   later.addEventListener("change",()=>{c.later=later.checked;save();updateNav();drawRail()});
   return [stepHeader(game?"Textos e conteúdo do jogo":"O que o projeto vai mostrar","Conteúdo é parte da spec: o agente usa exatamente o que estiver aqui e não inventa. O que ficar faltando vira campo em branco em docs/content.md, e as telas que dependem dele só são construídas depois que você preencher."),
    el("div",{class:"panel"},el("h3",{text:game?"Telas e fases":"Páginas ou seções"}),
-     el("p",{class:"hint",text:game?"Uma por linha. Ex.: Menu, Fase 1, Fim de jogo.":"Uma por linha. Ex.: Início, Sobre, Habilidades, Projetos, Contato."}),
+     el("p",{class:"hint",text:game?"Uma por linha. Ex.: Menu, Fase 1, Fim de jogo.":"Uma por linha. Ex.: Início, Produtos, Sobre, Contato."}),
      editableList(state.small.pages,game?"Adicionar tela":"Adicionar página",save)),
    el("div",{class:"panel"},el("h3",{text:game?"Textos":"Textos principais"}),
-     field(game?"História, falas, nomes":"Título, bio, sobre, chamadas",c.texts,v=>c.texts=v,{area:true,placeholder:game?"Ex.: o gato Miau procura peixes nos telhados da cidade…":"Ex.: Daniel Lima, desenvolvedor web júnior. Gosto de interfaces rápidas e acessíveis…"})),
+     field(game?"História, falas, nomes":"Título, descrições, chamadas",c.texts,v=>c.texts=v,{area:true,placeholder:game?"Ex.: um entregador atravessa a cidade de madrugada…":"Ex.: Padaria Pão Nosso: pães artesanais feitos todo dia desde 1998. Peça pelo WhatsApp…"})),
    el("div",{class:"panel"},el("h3",{text:game?"Personagens e itens":"Itens em destaque"}),
-     el("p",{class:"hint",text:game?"Um por linha: nome — descrição.":"Projetos, serviços ou produtos, um por linha: nome — descrição — link."}),
+     el("p",{class:"hint",text:game?"Um por linha: nome — descrição.":"Produtos, serviços, planos ou projetos, um por linha: nome — descrição — link."}),
      editableList(c.items,game?"Adicionar personagem ou item":"Adicionar item",save)),
    el("div",{class:"panel"},el("h3",{text:"Listas"}),
-     el("p",{class:"hint",text:"Uma por linha, no formato grupo: itens. Ex.: Front-end: React, TypeScript, CSS · Back-end: Node, PostgreSQL."}),
+     el("p",{class:"hint",text:"Uma por linha, no formato grupo: itens. Ex.: Horários: seg a sex 8h–18h · Formas de pagamento: Pix, cartão."}),
      editableList(c.lists,"Adicionar lista",save)),
    el("div",{class:"panel"},el("h3",{text:"Links e contatos públicos"}),
-     el("p",{class:"hint",text:"Só o que pode aparecer publicamente. Ex.: GitHub, LinkedIn, e-mail de contato."}),
+     el("p",{class:"hint",text:"Só o que pode aparecer publicamente. Ex.: Instagram, WhatsApp, e-mail de contato."}),
      editableList(c.links,"Adicionar link",save),
-     field("Imagens e arquivos que já existem",state.small.content,v=>state.small.content=v,{placeholder:"Ex.: foto de perfil, logo, currículo em PDF"})),
+     field("Imagens e arquivos que já existem",state.small.content,v=>state.small.content=v,{placeholder:"Ex.: logo, fotos, catálogo em PDF"})),
    el("label",{class:"gate",for:"content-later"},later,el("span",{},el("b",{text:"Vou completar depois. "}),"Depois da spec, o agente me pergunta o que falta, com exemplos, e só constrói as telas que dependem do conteúdo quando eu responder."))];
  },
  tech(){
@@ -524,7 +524,7 @@ function emptyFields(){
   add(none(state.roles.map(r=>r.name)),"perfis","roles");
   add(none(state.features),state.type==="game"?"mecânicas":"funcionalidades","rules");
   add(!state.audience.who.trim(),"público-alvo","audience");
-  add(state.chosenDirection==null,"direção visual","visual");
+  if(isStepActive("visual"))add(state.chosenDirection==null,"direção visual","visual");
   return out;
 }
 
