@@ -121,6 +121,7 @@ Quando o repositório já tiver código e ainda não usar a Forja:
 ### 1. `spec` → `docs/spec.md`, `docs/stories/` e `docs/content.md`
 PRD: visão, objetivo e métrica, personas (de **Perfis**), FR, NFR, BR, escopo e fora do escopo.
 Uma história por arquivo (`docs/stories/US-01-<slug>.md`) com critérios **Dado / Quando / Então**, cada um com id. Inclua critérios negativos para as permissões ("Dado um Paciente, quando tenta X, então recebe 403").
+- **Fatiamento obrigatório (proibido US gigante):** nunca junte o sistema inteiro ou um módulo grande em uma única `US`. Cada história deve ser uma **fatia vertical pequena** (3 a 6 critérios de aceite no máximo, revisável em um PR curto). Quebre fluxos amplos em histórias separadas (ex.: `US-01` criar registro, `US-02` listar/filtrar, `US-03` editar/cancelar com permissões) e separe o setup inicial do projeto das histórias de negócio.
 Em tipos com interface, gere também `docs/content.md` (ver "Conteúdo"). Se ele tiver campos em branco, termine a etapa listando o que falta preencher, mesmo na trilha `low`.
 
 ### 1b. `clarify` → perguntas ao usuário, respostas nos documentos
@@ -138,7 +139,7 @@ Estrutura de pastas conforme a arquitetura escolhida, fases de entrega, riscos t
 Em `game`, crie também `docs/playtest.md`: uma seção por mecânica, com o que observar e o resultado esperado (ex.: "pulo alto: segurar 250 ms sobe ~140 px"). Em `implement`, ao concluir uma mecânica, marque o item e anote o que mudou de valor.
 
 ### 4. `tasks` → `docs/tasks.md`
-Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa cabe num PR pequeno.
+Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa cabe num PR pequeno. Se uma única `US` gerar mais de 5 tarefas, **quebre essa `US` em histórias menores** antes de seguir para a implementação.
 - Se `task_tracker: local_kanban`, estruture `docs/tasks.md` em colunas (`## Backlog`, `## Doing`, `## Review`, `## Done`).
 - Se `task_tracker: github_projects`: verifique se a GitHub CLI está instalada e autenticada (`gh auth status`).
   - Se estiver disponível: crie ou vincule um quadro no GitHub Projects (`gh project create` / `gh project item-add`) alinhado ao `delivery_model` (`Kanban`: colunas `Backlog`, `Doing`, `Review`, `Done`; `Shape Up`: ciclo/appetite + `Betting`, `Building`, `Shipped`; `Scrumban`: colunas + marcos/milestones semanais). Crie **uma Issue por tarefa ou história** (`gh issue create`) citando o id (`US-01`, `T-01`), dependências e critérios de aceite, e registre o número da Issue (`#12`) em `docs/tasks.md`.
