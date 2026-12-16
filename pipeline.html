@@ -1,772 +1,1342 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Forja Pipeline</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Fraunces:wght@600&family=Manrope:wght@400;700&family=Space+Grotesk:wght@500;700&family=DM+Serif+Display&family=Nunito:wght@400;800&family=Inter:wght@400;600&family=Sora:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fraunces:wght@600&family=Manrope:wght@400;700&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
-/* Layout: esteira horizontal de etapas no topo; uma etapa por vez no centro; barra de navegação fixa embaixo */
 :root{
-  --bg:#F3F5F7; --surface:#FFFFFF; --fg:#16202B; --muted:#5A6878; --line:#D9DFE6;
-  --ember:#C24A12; --ember-soft:#FBE9DF; --steel:#2F4B66; --steel-soft:#E3EBF3; --ok:#2E7D4F; --ok-soft:#E1F2E8; --code:#0F1720; --code-fg:#D6E2EE; --on-ember:#FFFFFF;
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#F8FAFC; --fg:#141E29; --muted:#5A6878; --line:#DCE2E9;
+  --ember:#C24A12; --ember-hover:#A63D0C; --ember-soft:#FDECE3; --on-ember:#FFFFFF;
+  --steel:#2F4B66; --steel-soft:#E6EEF6;
+  --ok:#227A4B; --ok-soft:#E3F5EB;
+  --warn:#B45309; --warn-soft:#FEF3C7;
+  --danger:#B91C1C; --danger-soft:#FEE2E2;
+  --code:#0E151D; --code-fg:#D8E3EE;
+  --shadow:0 1px 3px rgba(15,23,32,.05), 0 8px 24px rgba(15,23,32,.04);
   --display:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --r:12px;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#10161D; --surface:#18212B; --fg:#E6ECF2; --muted:#93A2B3; --line:#2A3542; --ember:#F07A3E; --ember-soft:#3A2116; --steel:#8FB3D6; --steel-soft:#1E2E3E; --ok:#6CC795; --ok-soft:#173025; --code:#0A0F14; --code-fg:#D6E2EE; --on-ember:#1A0D06; color-scheme:dark}}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D131A; --surface:#151E28; --surface-2:#1B2633; --fg:#E6ECF2; --muted:#91A1B3; --line:#273442;
+    --ember:#F07A3E; --ember-hover:#FF8C52; --ember-soft:#392014; --on-ember:#170B05;
+    --steel:#8FB3D6; --steel-soft:#1D2C3B;
+    --ok:#5CD08F; --ok-soft:#143223;
+    --warn:#FBBF24; --warn-soft:#35270B;
+    --danger:#F87171; --danger-soft:#3B1616;
+    --code:#090E14; --code-fg:#D8E3EE;
+    --shadow:0 1px 3px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
 :root[data-theme="dark"]{
-  --bg:#10161D; --surface:#18212B; --fg:#E6ECF2; --muted:#93A2B3; --line:#2A3542; --ember:#F07A3E; --ember-soft:#3A2116; --steel:#8FB3D6; --steel-soft:#1E2E3E; --ok:#6CC795; --ok-soft:#173025; --code:#0A0F14; --code-fg:#D6E2EE; --on-ember:#1A0D06; color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
-.wrap{max-width:1080px;margin:0 auto;padding-block:28px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
-h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.2}
-h1{font-size:1.5rem;font-weight:800}
-h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:800;letter-spacing:-.01em}
-h3{font-size:1rem;font-weight:700}
+  --bg:#0D131A; --surface:#151E28; --surface-2:#1B2633; --fg:#E6ECF2; --muted:#91A1B3; --line:#273442;
+  --ember:#F07A3E; --ember-hover:#FF8C52; --ember-soft:#392014; --on-ember:#170B05;
+  --steel:#8FB3D6; --steel-soft:#1D2C3B;
+  --ok:#5CD08F; --ok-soft:#143223;
+  --warn:#FBBF24; --warn-soft:#35270B;
+  --danger:#F87171; --danger-soft:#3B1616;
+  --code:#090E14; --code-fg:#D8E3EE;
+  --shadow:0 1px 3px rgba(0,0,0,.3), 0 10px 28px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}
 p{margin:0}
-.muted{color:var(--muted)}
-.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-a.back{text-decoration:none}a.back:hover{text-decoration:underline}
-.aimode{font-size:.8rem;font-family:var(--mono);padding:4px 10px;border-radius:999px;background:var(--steel-soft);color:var(--steel)}
-/* esteira */
-.rail{overflow-x:auto}
-.rail ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;min-width:max-content}
-.rail button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:.85rem;cursor:pointer}
-.rail .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:.72rem;background:var(--bg)}
-.rail button[aria-current="step"]{border-color:var(--ember);color:var(--fg);font-weight:600}
-.rail button[aria-current="step"] .n{background:var(--ember);color:var(--on-ember)}
-.rail button.done .n{background:var(--ok-soft);color:var(--ok)}
-.rail button.skip{opacity:.45}
-.rail button:disabled{cursor:not-allowed}
-/* etapa */
-.step{display:flex;flex-direction:column;gap:18px}
-.step-head{display:flex;flex-direction:column;gap:6px;max-width:70ch}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-label{display:flex;flex-direction:column;gap:5px;font-weight:500;font-size:.9rem}
-label small,.hint{font-weight:400;color:var(--muted);font-size:.85rem}
-input[type=text],textarea,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;box-sizing:border-box}
-textarea{min-height:90px;resize:vertical}
+button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-button{font:inherit;font-weight:600;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
-button.primary{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}
-button.ai{background:var(--steel);border-color:var(--steel);color:var(--surface)}
-button.link{border:none;background:none;padding:4px;color:var(--steel);font-weight:500}
-button:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-/* risco */
-.risk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.rc{text-align:left;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:400}
-.rc[aria-pressed="true"].low{border-color:var(--ok);background:var(--ok-soft)}
-.rc[aria-pressed="true"].high{border-color:var(--ember);background:var(--ember-soft)}
-.rc .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}
-.rc.low .tag{color:var(--ok)} .rc.high .tag{color:var(--ember)}
-.rc ul{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}
-.empty-warn{padding:12px 14px;border-radius:10px;background:var(--steel-soft);display:flex;flex-direction:column;gap:6px}
-.empty-warn .link{padding:0}
-.contrast-warn{font-size:.8rem;color:var(--ember);font-weight:600}
-.contrast-ok{font-size:.8rem;color:var(--ok)}
-h3.sub{font-size:.85rem;font-family:var(--mono);font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.crit{color:var(--ember);font-weight:600}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 20px}
+.topbar-in{max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--ember);color:var(--on-ember);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1rem}
+.brand-title{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.brand-sub{font-family:var(--mono);font-size:.72rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+
+.top-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.segmented{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.segmented button{border:none;background:transparent;padding:6px 12px;border-radius:7px;font-size:.84rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s ease}
+.segmented button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:6px 11px;font-size:.84rem;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
+.icon-btn:hover{border-color:var(--muted)}
+
+/* 3-column workspace */
+.shell{max-width:1380px;margin:0 auto;padding:22px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr) 360px;gap:22px;align-items:start}
+
+/* Left sidebar stepper */
+.sidebar{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.stepper{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.stepper button{width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s ease}
+.stepper button:hover{background:var(--surface);color:var(--fg)}
+.stepper button[aria-current="step"]{background:var(--surface);border-color:var(--ember);color:var(--fg);box-shadow:var(--shadow)}
+.stepper .num{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-family:var(--mono);font-size:.75rem;font-weight:600;background:var(--line);color:var(--fg);flex-shrink:0}
+.stepper button[aria-current="step"] .num{background:var(--ember);color:var(--on-ember)}
+.stepper button.done .num{background:var(--ok-soft);color:var(--ok)}
+.stepper .s-meta{display:flex;flex-direction:column;gap:1px;min-width:0}
+.stepper .s-title{font-size:.88rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stepper .s-sub{font-size:.75rem;color:var(--muted)}
+
+.progress-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.progress-bar{height:6px;border-radius:999px;background:var(--bg);overflow:hidden}
+.progress-fill{height:100%;background:var(--ember);border-radius:999px;transition:width .25s ease}
+.kbd-hint{font-size:.75rem;color:var(--muted);line-height:1.4}
+
+/* Center stage */
+.stage{display:flex;flex-direction:column;gap:16px;min-width:0;animation:fadeUp .18s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stage-head{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ember);font-weight:600}
+.stage-head h1{font-size:clamp(1.35rem,2.4vw,1.75rem);font-weight:800;letter-spacing:-.015em}
+.stage-head p{color:var(--muted);font-size:.92rem;max-width:65ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title h2{font-size:1rem;font-weight:700}
+.tag-pill{font-family:var(--mono);font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--steel-soft);color:var(--steel);font-weight:500}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:.88rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field-hint{font-size:.8rem;color:var(--muted);font-weight:400}
+input[type="text"],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:.93rem;transition:border-color .15s}
+input[type="text"]:focus,textarea:focus,select:focus{border-color:var(--ember);outline:none}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+/* Clickable chips & cards */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button[aria-pressed="true"],.rc.size[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-.rc.size{padding:14px;gap:4px}
-.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
-.checks label{flex-direction:row;gap:8px;font-weight:400;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer}
-.checks input,.matrix input{accent-color:var(--ember)}
-/* listas editáveis */
-.items{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.items li{display:flex;gap:6px;align-items:center}
-.items li input{flex:1}
-.items .x{padding:6px 10px;color:var(--muted)}
-.qa{display:flex;flex-direction:column;gap:10px}
-.q{border-left:3px solid var(--steel);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:6px}
-.q .why{font-size:.8rem;color:var(--muted)}
-.badge{align-self:flex-start;font-family:var(--mono);font-size:.7rem;padding:2px 8px;border-radius:999px;background:var(--steel-soft);color:var(--steel)}
-/* matriz */
-.mwrap{overflow-x:auto}
-.matrix{border-collapse:collapse;width:100%;font-size:.88rem}
-.matrix th,.matrix td{border-bottom:1px solid var(--line);padding:8px;text-align:center}
-.matrix th:first-child,.matrix td:first-child{text-align:left}
-.matrix thead th{font-family:var(--mono);font-size:.75rem;font-weight:500;color:var(--muted)}
-/* visual */
-.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.dir{display:flex;flex-direction:column;gap:10px;border:2px solid var(--line);border-radius:14px;padding:12px;background:var(--surface);text-align:left;font-weight:400}
-.dir[aria-pressed="true"]{border-color:var(--ember)}
-.dir .meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.dir .sw{display:flex;gap:4px}
-.dir .sw i{width:16px;height:16px;border-radius:4px;border:1px solid var(--line)}
-.mock{border-radius:10px;overflow:hidden;background:var(--m-bg);color:var(--m-fg);font-family:var(--m-body);border:1px solid var(--line)}
-.mock .mh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--m-surface);border-bottom:1px solid var(--m-line)}
-.mock .mh b{font-family:var(--m-display);font-size:1rem}
-.mock .mb{padding:12px;display:flex;flex-direction:column;gap:10px}
-.mock .mt{font-family:var(--m-display);font-size:1.25rem;line-height:1.15}
-.mock .mc{background:var(--m-surface);border-radius:var(--m-r);padding:var(--m-pad);display:flex;flex-direction:column;gap:6px;border:1px solid var(--m-line)}
-.mock .mrow{display:flex;justify-content:space-between;font-size:.8rem;padding:4px 0;border-bottom:1px solid var(--m-line)}
-.mock .mbtns{display:flex;gap:6px}
-.mock .b1{background:var(--m-accent);color:var(--m-afg);border-radius:var(--m-r);padding:6px 12px;font-size:.8rem;font-weight:700}
-.mock .b2{border:1px solid var(--m-accent);color:var(--m-accent);border-radius:var(--m-r);padding:6px 12px;font-size:.8rem}
-.mock .pill{background:var(--m-accent);color:var(--m-afg);border-radius:999px;padding:1px 8px;font-size:.7rem}
-.mock .sm{font-size:.78rem;color:var(--m-muted)}
-/* gate e saída */
-.gate{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:var(--ember-soft);border:1px solid var(--ember)}
-.gate input{margin-top:4px;accent-color:var(--ember)}
-pre{margin:0;background:var(--code);color:var(--code-fg);font-family:var(--mono);font-size:.78rem;line-height:1.55;padding:16px;border-radius:12px;overflow:auto;max-height:60vh;white-space:pre-wrap;word-break:break-word}
-.status{font-size:.85rem;color:var(--muted)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));z-index:5}
-.next{background:var(--steel-soft);border-radius:10px;padding:14px;font-size:.9rem;display:flex;flex-direction:column;gap:6px}
-.nav .in{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;gap:10px;align-items:center}
-/* modal de IA externa */
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);max-width:min(720px,calc(100vw - 32px));width:100%;padding:0}
-dialog::backdrop{background:rgba(10,15,20,.5)}
-.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
-.dlg pre{max-height:30vh}
-.busy{display:inline-flex;gap:8px;align-items:center;font-size:.85rem;color:var(--steel)}
-.busy::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--steel);border-right-color:transparent;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){.busy::before{animation:none}}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:.84rem;font-weight:500;cursor:pointer;transition:all .14s ease}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--ember);background:var(--ember);color:var(--on-ember);font-weight:600;box-shadow:0 2px 6px rgba(194,74,18,.28)}
+.chip[aria-pressed="true"]::before{content:"✓";font-weight:800}
+.chip.crit[aria-pressed="true"]{border-color:var(--danger);background:var(--danger);color:#fff;box-shadow:0 2px 6px rgba(185,28,28,.28)}
+
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.choice-card{text-align:left;padding:13px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:all .15s ease;position:relative}
+.choice-card:hover{border-color:var(--muted)}
+.choice-card[aria-pressed="true"]{border:2px solid var(--ember);background:var(--ember-soft);box-shadow:0 0 0 3px var(--ember-soft)}
+.choice-card .c-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;font-size:.9rem}
+.choice-card .c-badge{font-family:var(--mono);font-size:.68rem;padding:2px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.choice-card[aria-pressed="true"] .c-badge{border-color:var(--ember);background:var(--ember);color:var(--on-ember);font-weight:600}
+.choice-card .c-desc{font-size:.8rem;color:var(--muted);line-height:1.38}
+.sel-tag{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--ember);color:var(--on-ember);align-self:flex-start}
+
+.ai-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:10px;background:var(--steel-soft);border:1px solid var(--steel)}
+.ai-banner-text{font-size:.84rem;line-height:1.4;flex:1;min-width:220px}
+.btn.ai{background:var(--steel);border-color:var(--steel);color:#fff;font-size:.82rem;padding:7px 12px}
+.btn.ai:hover{opacity:.92}
+
+dialog.ai-modal{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);max-width:min(680px,calc(100vw - 28px));width:100%;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog.ai-modal::backdrop{background:rgba(10,15,20,.58);backdrop-filter:blur(2px)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.modal-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2)}
+
+/* Progressive disclosure */
+details.adv{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;background:var(--surface-2)}
+details.adv summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--steel);list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv[open] summary{margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.adv-body{display:flex;flex-direction:column;gap:12px}
+
+/* Visual direction mini cards */
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.dir-card{text-align:left;padding:12px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:all .15s ease}
+.dir-card:hover{border-color:var(--muted)}
+.dir-card[aria-pressed="true"]{border:2px solid var(--ember);background:var(--ember-soft);box-shadow:0 0 0 3px var(--ember-soft)}
+.dir-preview{border-radius:8px;padding:10px;border:1px solid rgba(128,128,128,.2);display:flex;flex-direction:column;gap:6px}
+.dir-swatches{display:flex;gap:4px}
+.dir-swatches span{width:14px;height:14px;border-radius:4px;border:1px solid rgba(128,128,128,.25)}
+
+/* Stage footer nav */
+.stage-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:4px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 16px;border-radius:9px;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .14s ease}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--ember);border-color:var(--ember);color:var(--on-ember)}
+.btn.primary:hover:not(:disabled){background:var(--ember-hover)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--steel)}
+
+/* Right live panel */
+.xray{position:sticky;top:76px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.xray-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.xray-tabs button{border:none;background:transparent;padding:11px 10px;font-size:.83rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+.xray-tabs button[aria-selected="true"]{color:var(--fg);background:var(--surface);border-bottom-color:var(--ember)}
+.xray-body{padding:16px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 150px);overflow-y:auto}
+
+.badges-row{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-family:var(--mono);font-size:.73rem;padding:3px 9px;border-radius:999px;font-weight:500;border:1px solid var(--line);background:var(--surface-2)}
+.pill.low{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pill.high{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
+
+.meter-box{padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.meter-head{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:600}
+.meter-track{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter-fill{height:100%;border-radius:999px;transition:width .25s ease,background .25s ease}
+.meter-msg{font-size:.8rem;line-height:1.4;color:var(--muted)}
+
+.xray-list{display:flex;flex-direction:column;gap:8px;font-size:.83rem}
+.xray-item{display:flex;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+.xray-item span:first-child{color:var(--muted)}
+.xray-item strong{text-align:right;font-weight:600}
+
+pre.md-preview{margin:0;background:var(--code);color:var(--code-fg);font-family:var(--mono);font-size:.74rem;line-height:1.5;padding:12px;border-radius:9px;overflow:auto;white-space:pre-wrap;word-break:break-word;max-height:58vh}
+.toast{font-size:.82rem;color:var(--ok);font-weight:600}
+
+@media (max-width:1120px){
+  .shell{grid-template-columns:190px minmax(0,1fr)}
+  .sidebar{position:static;max-height:none;overflow:visible}
+  .xray{grid-column:1 / -1;position:static}
+  .xray-body{max-height:none}
+}
+@media (max-width:760px){
+  .shell{grid-template-columns:1fr;padding:14px 14px 70px}
+  .sidebar{position:static}
+  .stepper{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+  .stepper button{min-width:max-content}
+  .grid-2{grid-template-columns:1fr}
+}
 </style>
+</head>
+<body>
 
-<div class="wrap">
-  <div class="top">
-    <div><a class="eyebrow back" href="index.html#comecar">← Forja · como usar</a><h1>Esteira do projeto</h1></div>
-    <span class="aimode" id="aimode">IA: modo copiar e colar (qualquer LLM)</span>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div>
+        <div class="brand-title">Forja · Esteira Dinâmica</div>
+      </div>
+      <span class="brand-sub">esteira dinâmica</span>
+    </div>
+
+    <div class="top-controls">
+      <div class="segmented" role="group" aria-label="Modo da esteira">
+        <button type="button" id="modeExpress" aria-pressed="true">Express · 3 passos</button>
+        <button type="button" id="modeFull" aria-pressed="false">Completo</button>
+      </div>
+      <button type="button" class="icon-btn" id="themeBtn" title="Alternar tema">Tema</button>
+      <button type="button" class="icon-btn" id="resetBtn" title="Recomeçar rascunho">Limpar</button>
+    </div>
   </div>
-  <nav class="rail" aria-label="Etapas"><ol id="rail"></ol></nav>
-  <main id="stage"></main>
-</div>
-<div class="nav"><div class="in">
-  <button type="button" id="prevBtn">Voltar</button>
-  <span class="status" id="navinfo"></span>
-  <button type="button" class="primary" id="nextBtn">Avançar</button>
-</div></div>
+</header>
 
-<dialog id="dlg"><div class="dlg">
-  <h3>Use a LLM que preferir</h3>
-  <p class="muted">Copie o prompt, cole no ChatGPT, Gemini, Claude ou outra LLM e cole a resposta JSON abaixo.</p>
-  <pre id="dlgPrompt"></pre>
-  <div class="actions"><button type="button" id="dlgCopy">Copiar prompt</button><span class="status" id="dlgStatus"></span></div>
-  <label>Resposta da LLM (JSON)<textarea id="dlgResp" placeholder='{ "...": ... }'></textarea></label>
-  <div class="actions"><button type="button" class="primary" id="dlgOk">Aplicar resposta</button><button type="button" id="dlgCancel">Cancelar</button></div>
-</div></dialog>
+<main class="shell">
+  <aside class="sidebar">
+    <ol class="stepper" id="stepper"></ol>
+    <div class="progress-box">
+      <div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:600">
+        <span>Progresso</span>
+        <span id="progText">1 / 3</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:33%"></div></div>
+      <p class="kbd-hint">Salvo localmente no navegador. Nada sai da sua máquina.</p>
+    </div>
+  </aside>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <section class="stage" id="stage"></section>
+
+  <aside class="xray" aria-label="Raio-X do projeto">
+    <div class="xray-tabs" role="tablist">
+      <button type="button" role="tab" id="tabSummary" aria-selected="true">Resumo vivo</button>
+      <button type="button" role="tab" id="tabMd" aria-selected="false">project.md</button>
+    </div>
+    <div class="xray-body" id="xrayBody"></div>
+  </aside>
+</main>
+
+<dialog id="aiDialog" class="ai-modal" aria-labelledby="aiModalTitle">
+  <div class="modal-head">
+    <h2 id="aiModalTitle" style="font-size:1.05rem">Pedir ajuda à IA</h2>
+    <button type="button" class="icon-btn" id="aiModalClose">Fechar</button>
+  </div>
+  <div class="modal-body">
+    <p class="field-hint" id="aiModalHint">Copie o prompt abaixo, cole no seu chat de IA (Claude, ChatGPT, Gemini) e compare com o contexto do seu projeto.</p>
+    <pre class="md-preview" id="aiModalPrompt" style="max-height:42vh"></pre>
+  </div>
+  <div class="modal-foot">
+    <span class="toast" id="aiModalStatus"></span>
+    <button type="button" class="btn primary" id="aiModalCopy">Copiar prompt</button>
+  </div>
+</dialog>
+
 <script>
-/* ---------- constants ---------- */
-const FONTS=["Archivo","IBM Plex Sans","Fraunces","Manrope","Space Grotesk","DM Serif Display","Nunito","Inter","Sora"];
-const EXAMPLE_SUMMARY="Sistema de agendamento para uma clínica pequena. Hoje marcam consultas por WhatsApp e planilha, dá conflito de horário e muita falta. Queremos que o paciente agende online, receba lembrete e a recepção controle a agenda dos médicos.";
-const DEFAULT_DIRECTIONS=[
- {name:"Clínico sereno",concept:"Calmo e confiável, muito espaço em branco.",colors:{bg:"#F5F8F8",surface:"#FFFFFF",fg:"#13292B",muted:"#5B7375",accent:"#0E7C86",accent_fg:"#FFFFFF"},display_font:"Manrope",body_font:"Inter",radius:12,density:"comfortable"},
- {name:"Editorial quente",concept:"Serifa expressiva, tom humano e acolhedor.",colors:{bg:"#FBF7F2",surface:"#FFFFFF",fg:"#2A1E17",muted:"#7A6A5E",accent:"#B4532A",accent_fg:"#FFFFFF"},display_font:"Fraunces",body_font:"IBM Plex Sans",radius:6,density:"comfortable"},
- {name:"Operacional denso",concept:"Painel de trabalho, muita informação por tela.",colors:{bg:"#EEF1F5",surface:"#FFFFFF",fg:"#141A22",muted:"#5D6877",accent:"#3355D1",accent_fg:"#FFFFFF"},display_font:"Space Grotesk",body_font:"Inter",radius:4,density:"compact"},
- {name:"Amigável arredondado",concept:"Leve e simpático, bom para público leigo.",colors:{bg:"#FFF9F0",surface:"#FFFFFF",fg:"#2B2433",muted:"#6E6478",accent:"#BF4F37",accent_fg:"#FFFFFF"},display_font:"Nunito",body_font:"Nunito",radius:18,density:"comfortable"},
- {name:"Noturno técnico",concept:"Escuro e preciso, para uso longo em tela.",colors:{bg:"#12161C",surface:"#1B222B",fg:"#E4EAF0",muted:"#8D99A6",accent:"#4FB3BF",accent_fg:"#0B1215"},display_font:"Sora",body_font:"Inter",radius:8,density:"compact"},
- {name:"Institucional sóbrio",concept:"Formal e acessível, transmite seriedade.",colors:{bg:"#F7F7F5",surface:"#FFFFFF",fg:"#1C1F24",muted:"#5F646B",accent:"#1F4E79",accent_fg:"#FFFFFF"},display_font:"DM Serif Display",body_font:"IBM Plex Sans",radius:2,density:"comfortable"}
+const STORAGE_KEY = "forja_pipeline_v2";
+const THEME_KEY = "forja_theme_v2";
+
+const TYPES = [
+  { id:"web", label:"Web / SaaS", desc:"Site, painel ou aplicação web" },
+  { id:"api", label:"API / Back-end", desc:"Serviço, webhook ou integração" },
+  { id:"mobile", label:"Mobile", desc:"App iOS / Android" },
+  { id:"desktop", label:"Desktop", desc:"App local Windows / macOS / Linux" },
+  { id:"cli", label:"CLI / Automação", desc:"Ferramenta de terminal ou script" },
+  { id:"game", label:"Jogo", desc:"Jogo 2D/3D com GDD" }
 ];
-const EMPTY_AUDIENCE={who:"",age:"",context:"",device:"",tech:"",accessibility:"",feeling:""};
-const TYPES=[["web","Web"],["mobile","Mobile"],["desktop","Desktop"],["game","Jogo"],["api","API / back-end"],["cli","CLI / automação"]];
-const SIZES=[["small","Pequeno","Landing, site institucional, portfólio, protótipo, jogo curto"],["medium","Médio","Alguns perfis e módulos, um time pequeno"],["large","Grande","Muitos módulos, equipe, longa duração"]];
-const TECH_FIELDS={
- web:{l1:"Front-end",p1:"Next.js, Vue, Astro…",l2:"Back-end",p2:"Node, .NET, Django… ou nenhum",l4:"Hospedagem",p4:"Vercel, Netlify, AWS, VPS…"},
- mobile:{l1:"Framework",p1:"Flutter, React Native, Kotlin, Swift",l2:"Back-end",p2:"Firebase, Supabase, API própria",l4:"Distribuição",p4:"Google Play, App Store, interno"},
- desktop:{l1:"Framework",p1:"Electron, Tauri, .NET MAUI, Qt",l2:"Back-end",p2:"Local, API remota",l4:"Distribuição",p4:"Instalador, Microsoft Store, auto-update"},
- game:{l1:"Engine",p1:"Godot, Unity, Unreal, Phaser",l2:"Servidor",p2:"Offline, multiplayer, ranking online",l4:"Distribuição",p4:"Steam, itch.io, lojas mobile, web"},
- api:{l1:"Documentação",p1:"OpenAPI, GraphQL schema",l2:"Back-end",p2:"Node, Go, .NET, FastAPI",l4:"Hospedagem",p4:"AWS, GCP, Fly.io, VPS…"},
- cli:{l1:"Interface",p1:"Linha de comando, agendador, bot",l2:"Linguagem",p2:"Python, Go, Node, Rust",l4:"Distribuição",p4:"pip, npm, binário, Docker"}
-};
-/* [key, label, critical]: any critical factor, or 3+ factors, suggests high risk */
-const COMMON_RISK_FACTORS=[
- ["personal_data","Dados pessoais básicos: nome, e-mail, telefone (LGPD)",false],
- ["sensitive_data","Dados sensíveis: saúde, biometria, documentos, localização (LGPD)",true],
- ["payments","Pagamentos ou dados financeiros",true],
- ["regulated","Saúde, jurídico ou regulado",true],
- ["minors","Público infantil ou adolescente",true],
- ["user_accounts","Contas de usuário com login",false],
- ["third_party","Integrações críticas com terceiros",false],
- ["long_lived","Sistema grande ou de longa duração",false]
+
+const SOLO_GOALS = [
+  { id:"mvp", label:"MVP para validar rápido", badge:"Foco em entrega", suggestSize:"small", suggestDelivery:"shape_up" },
+  { id:"product", label:"Produto de longo prazo", badge:"Base sustentável", suggestSize:"medium", suggestDelivery:"kanban" },
+  { id:"study", label:"Estudo / Portfólio", badge:"Experimentação", suggestSize:"small", suggestDelivery:"kanban" }
 ];
-const TYPE_RISK_FACTORS={
- web:[["file_upload","Upload de arquivos pelos usuários",false],["admin_panel","Área administrativa",false],["user_content","Conteúdo publicado por usuários",false]],
- mobile:[["device_permissions","Usa localização, câmera, microfone ou contatos",false],["local_sensitive_storage","Guarda dados sensíveis no aparelho",true],["in_app_purchases","Compras dentro do app",true],["push_notifications","Notificações push",false]],
- desktop:[["filesystem_access","Lê ou altera arquivos do usuário",false],["elevated_privileges","Roda como administrador ou instala serviços",true],["network_service","Abre portas ou serviço na rede",true],["auto_update","Atualização automática",false]],
- game:[["online","Online ou multiplayer (servidores e rede)",true],["in_app_purchases","Compras no jogo ou moeda virtual",true],["player_chat","Chat ou interação entre jogadores",true],["cloud_saves","Ranking online ou saves na nuvem",false],["competitive","Competitivo, precisa de anti-trapaça",false]],
- api:[["public_api","Exposta publicamente na internet",false],["third_party_consumers","Consumida por terceiros com chaves de acesso",true],["webhooks","Recebe webhooks de outros sistemas",false],["high_volume","Alto volume ou carga variável",false]],
- cli:[["runs_in_production","Roda em produção, servidores ou CI",true],["handles_credentials","Usa credenciais ou tokens",true],["destructive_ops","Apaga ou altera dados e arquivos",true],["untrusted_input","Processa arquivos de fontes externas",false]]
-};
-const riskFactorsFor=type=>[...COMMON_RISK_FACTORS,...(TYPE_RISK_FACTORS[type]||[])];
-function recomputeRisk(){
-  const factors=riskFactorsFor(state.type);
-  state.riskFactors=state.riskFactors.filter(k=>factors.some(f=>f[0]===k));
-  if(!state.riskFactors.length)return;
-  const critical=factors.some(([k,,crit])=>crit&&state.riskFactors.includes(k));
-  state.risk=critical||state.riskFactors.length>=3?"high":"low";
-}
 
-/* ---------- state ---------- */
-const STORAGE_KEY="forja-pipeline";
-const createState=()=>({type:"web",size:"",small:{pages:[],content:"",action:""},content:{texts:"",items:[],lists:[],links:[],later:false},risk:null,riskFactors:[],summary:"",name:"",client:"",problem:"",goal:"",deadline:"",roles:[],features:[],rules:[],integrations:[],questions:[],actions:[],matrix:{},stack:{front:"",back:"",database:"",hosting:"",architecture:"",patterns:"",tests:"",specFormat:"forja",agents:"auto",models:""},tone:"",brand:"",audience:{...EMPTY_AUDIENCE},directions:DEFAULT_DIRECTIONS,chosenDirection:null,tool:"none",reviewed:{},step:0});
-let state=createState();
-/* stateVersion 2: the visual direction is no longer pre-selected; older saved answers had 0 by default */
-const STATE_VERSION=2;
-try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved){state=Object.assign(createState(),saved);if(!saved.stateVersion)state.chosenDirection=null}}catch(e){}
-state.stateVersion=STATE_VERSION;
-const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}};
-
-/* ---------- AI: built-in Claude, or any LLM via copy/paste ---------- */
-let sample=null;
-(async()=>{try{if(window.claude&&claude.use){sample=await claude.use("sample");if(sample)document.getElementById("aimode").textContent="IA: integrada nesta página"}}catch(e){}})();
-async function askAI(prompt){
-  if(sample){try{return await sample.json(prompt,{modelTier:"default"})}catch(e){if(e&&e.code==="not_granted")sample=null;else throw e}}
-  return new Promise((resolve,reject)=>{
-    const dialog=document.getElementById("dlg"),status=document.getElementById("dlgStatus");
-    const okBtn=document.getElementById("dlgOk"),cancelBtn=document.getElementById("dlgCancel"),copyBtn=document.getElementById("dlgCopy");
-    document.getElementById("dlgPrompt").textContent=prompt;
-    document.getElementById("dlgResp").value="";status.textContent="";
-    const finish=v=>{dialog.close();cleanup();v instanceof Error?reject(v):resolve(v)};
-    const onOk=()=>{const t=document.getElementById("dlgResp").value;const m=t.match(/\{[\s\S]*\}/);try{finish(JSON.parse(m?m[0]:t))}catch(e){status.textContent="Não reconheci um JSON válido. Cole só o bloco entre chaves."}};
-    const onCancel=()=>finish(new Error("cancelled"));
-    const onCopy=()=>navigator.clipboard.writeText(prompt).then(()=>status.textContent="Prompt copiado.").catch(()=>status.textContent="Selecione o texto e use Ctrl+C.");
-    function cleanup(){okBtn.removeEventListener("click",onOk);cancelBtn.removeEventListener("click",onCancel);copyBtn.removeEventListener("click",onCopy)}
-    okBtn.addEventListener("click",onOk);cancelBtn.addEventListener("click",onCancel);copyBtn.addEventListener("click",onCopy);
-    dialog.showModal();
-  });
-}
-const aiContext=()=>JSON.stringify({type:state.type,size:state.size,pages:state.small.pages,main_action:state.small.action,risk:state.risk,audience:state.audience,summary:state.summary,name:state.name,problem:state.problem,goal:state.goal,roles:state.roles,features:state.features,rules:state.rules,answers:state.questions.filter(q=>q.answer).map(q=>({question:q.question,answer:q.answer}))});
-const PROMPTS={
- complete:()=>`Você é analista de requisitos. A partir do contexto, complete o projeto e faça perguntas que mudem regras de negócio. Responda SOMENTE JSON, com as chaves em inglês e os valores em português:
-{"name":"","problem":"","goal":"meta mensurável","main_action":"ação principal do visitante; em jogo, o objetivo do jogador","pages":["páginas, seções ou telas principais"],"integrations":["sistemas externos necessários, ex.: gateway de pagamento, e-mail, WhatsApp"],"roles":[{"name":"","description":"o que faz no sistema"}],"features":["..."],"rules":["regra de negócio objetiva"],"questions":[{"question":"","reason":"o que muda conforme a resposta"}]}
-Adapte ao tipo e tamanho: projeto pequeno tem poucas funcionalidades e quase nenhuma regra; em jogo (type game), "features" são mecânicas e "rules" são regras do jogo (vitória, derrota, progressão). Mantenha o que já foi decidido. Máximo ${state.size==="small"?3:6} perguntas, sem repetir as já respondidas. Contexto: ${aiContext()}`,
- permissions:()=>`Você é analista de requisitos. Gere a matriz de permissões por perfil e as regras de negócio que ela implica. Responda SOMENTE JSON, com as chaves em inglês e os valores em português:
-{"actions":["verbo + objeto, ex.: Cancelar consulta"],"matrix":{"<nome do perfil>":["ações permitidas, exatamente como em actions"]},"rules":["regra derivada dos perfis"]}
-Use exatamente estes perfis: ${JSON.stringify(state.roles.map(r=>r.name))}. Contexto: ${aiContext()}`,
- audience:()=>`Você é pesquisador de UX. Descreva o público-alvo provável deste produto. Responda SOMENTE JSON, chaves em inglês, valores em português e curtos:
-{"who":"","age":"faixa etária","context":"onde e quando usa","device":"celular|computador|ambos","tech":"baixa|média|alta","accessibility":"necessidades de acessibilidade","feeling":"o que o produto deve transmitir"}
-Contexto: ${aiContext()}`,
- visual:()=>`Você é diretor de arte. Proponha 6 direções visuais BEM diferentes entre si para este produto, pensadas para o público-alvo informado (idade, familiaridade com tecnologia, dispositivo e acessibilidade mudam tamanho de texto, contraste, densidade e raio). Evite visual genérico de IA (nada de gradiente roxo, creme com terracota ou preto com verde neon). Pelo menos uma direção escura. No "concept", diga em português por que serve a esse público. Responda SOMENTE JSON:
-{"directions":[{"name":"","concept":"uma frase","colors":{"bg":"#RRGGBB","surface":"#RRGGBB","fg":"#RRGGBB","muted":"#RRGGBB","accent":"#RRGGBB","accent_fg":"#RRGGBB"},"display_font":"","body_font":"","radius":8,"density":"compact|comfortable"}]}
-${state.type==="game"?"É um jogo: pense em direção de arte, menus e HUD. ":""}Fontes permitidas: ${FONTS.join(", ")}. Contraste mínimo de 4,5:1 (WCAG AA) entre fg e bg, muted e bg, accent_fg e accent. Tom desejado: ${state.tone||"livre"}. Marca: ${state.brand||"não informada"}. Contexto: ${aiContext()}`
-};
-/* WCAG contrast: returns the pairs below 4.5:1 for a direction */
-const luminance=h=>{const c=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]};
-const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
-function contrastIssues(colors){
-  const pairs=[["texto",colors.fg,colors.bg],["texto secundário",colors.muted,colors.bg],["texto no botão",colors.accent_fg,colors.accent]];
-  return pairs.map(([label,a,b])=>({label,ratio:contrast(a,b)})).filter(p=>p.ratio<4.5);
-}
-const str=v=>typeof v==="string"?v.trim():"";
-const list=v=>Array.isArray(v)?v:[];
-const hex=v=>/^#[0-9a-f]{6}$/i.test(v||"")?v:null;
-
-/* ---------- steps ---------- */
-const STEPS=[
- {id:"type",label:"Tipo e risco"},
- {id:"summary",label:"Resumo"},
- {id:"roles",label:"Perfis e permissões"},
- {id:"rules",label:"Escopo e regras"},
- {id:"content",label:"Conteúdo"},
- {id:"tech",label:"Técnico"},
- {id:"audience",label:"Público-alvo"},
- {id:"visual",label:"Visual"},
- {id:"export",label:"Salvar"}
+const SOLO_HOURS = [
+  { id:"lt5", label:"< 5h / sem", cap:4 },
+  { id:"5to10", label:"5–10h / sem", cap:8 },
+  { id:"10to20", label:"10–20h / sem", cap:15 },
+  { id:"gt20", label:"20h+ / sem", cap:25 }
 ];
-const isHighRisk=()=>state.risk==="high";
-/* factors that need servers, back-end or infrastructure decisions, even in a small project */
-const INFRA_FACTORS=["online","cloud_saves","in_app_purchases","payments","user_accounts","third_party","network_service","auto_update","third_party_consumers","runs_in_production"];
-const needsInfra=()=>state.riskFactors.some(k=>INFRA_FACTORS.includes(k));
-function isStepActive(id){
-  if(state.size==="small"&&id==="roles"&&state.type!=="api")return false;
-  if(state.size==="small"&&id==="tech"&&state.type!=="api"&&!needsInfra())return false;
-  if(["game","cli"].includes(state.type)&&id==="roles")return false;
-  if(state.type==="api"&&["audience","visual"].includes(id))return false;
-  if(["cli","game"].includes(state.type)&&id==="visual")return false;
-  if(id==="content"&&!["web","mobile","desktop","game"].includes(state.type))return false;
-  return true;
-}
-const nextStep=i=>{for(let j=i+1;j<STEPS.length;j++)if(isStepActive(STEPS[j].id))return j;return -1};
-const prevStep=i=>{for(let j=i-1;j>=0;j--)if(isStepActive(STEPS[j].id))return j;return -1};
-const stepLabel=()=>{const active=STEPS.filter(s=>isStepActive(s.id));return "Etapa "+(active.indexOf(STEPS[state.step])+1)+" de "+active.length};
-const needsReview=id=>isHighRisk()&&isStepActive(id)&&["roles","rules"].includes(id);
-function canAdvance(i){
-  const id=STEPS[i].id;
-  if(!isStepActive(id))return true;
-  if(id==="type")return !!(state.risk&&state.size&&state.type);
-  if(id==="summary")return state.summary.trim().length>20;
-  if(id==="content")return state.content.later||hasContent();
-  if(id==="visual")return state.chosenDirection==="agent"||(Number.isInteger(state.chosenDirection)&&!!state.directions[state.chosenDirection]);
-  if(needsReview(id))return !!state.reviewed[id];
-  return true;
-}
-if(!STEPS[state.step]||!isStepActive(STEPS[state.step].id))state.step=0;
 
-const hasContent=()=>{const c=state.content,some=l=>l.some(x=>x&&x.trim());return !!c.texts.trim()||some(c.items)||some(c.lists)};
+const DELIVERY_MODELS = [
+  { id:"kanban", label:"Kanban (Fluxo contínuo)", badge:"WIP = 1", desc:"Uma história por vez, sem ritos pesados. Ideal para ritmo variável." },
+  { id:"shape_up", label:"Shape Up (Ciclos + Appetite)", badge:"Corte de escopo", desc:"Define teto de tempo (ex: 2 semanas) antes de cortar funcionalidades." },
+  { id:"scrumban", label:"Scrumban (Sprints curtas)", badge:"Marcos semanais", desc:"Planejamento leve semanal com foco em metas visíveis." }
+];
 
-/* ---------- UI helpers ---------- */
-const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="on")for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k==="text")e.textContent=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}kids.flat().forEach(c=>c!=null&&e.append(c.nodeType?c:document.createTextNode(c)));return e};
-const stepHeader=(title,description)=>el("div",{class:"step-head"},el("span",{class:"eyebrow",text:stepLabel()}),el("h2",{text:title}),description?el("p",{class:"muted",text:description}):null);
-function field(label,value,onSet,{area,placeholder,hint}={}){
-  const input=el(area?"textarea":"input",area?{placeholder:placeholder||""}:{type:"text",placeholder:placeholder||""});input.value=value||"";
-  input.addEventListener("input",()=>{onSet(input.value);save();updateNav()});
-  return el("label",{},label,hint?el("small",{text:hint}):null,input);
-}
-function selectField(label,options,value,onSet){
-  const s=el("select",{});options.forEach(([v,t])=>s.append(el("option",{value:v,text:t})));s.value=value;
-  s.addEventListener("change",()=>{onSet(s.value);save()});return el("label",{},label,s);
-}
-function editableList(items,addLabel,onChange){
-  const ul=el("ul",{class:"items"});
-  const draw=()=>{ul.replaceChildren(...items.map((v,i)=>{const input=el("input",{type:"text"});input.value=v;input.addEventListener("input",()=>{items[i]=input.value;onChange()});return el("li",{},input,el("button",{type:"button",class:"x","aria-label":"Remover",text:"×",on:{click:()=>{items.splice(i,1);draw();onChange()}}}))}),
-    el("li",{},el("button",{type:"button",class:"link",text:"+ "+addLabel,on:{click:()=>{items.push("");draw();onChange();ul.querySelectorAll("input")[items.length-1]?.focus()}}})))};
-  draw();return ul;
-}
-function aiButton(label,run){
-  const btn=el("button",{type:"button",class:"ai",text:label});const status=el("span",{class:"status"});
-  btn.addEventListener("click",async()=>{btn.disabled=true;status.className="busy";status.textContent="Pensando…";
-    try{await run();status.className="status";status.textContent="Pronto. Revise o que a IA trouxe."}
-    catch(e){status.className="status";status.textContent=e&&e.message==="cancelled"?"Cancelado.":"Não deu certo: "+(e&&e.message||"erro")+". Tente de novo."}
-    finally{btn.disabled=false}});
-  return el("div",{class:"actions"},btn,status);
-}
-function reviewGate(id,text){
-  const c=el("input",{type:"checkbox",id:"review-"+id});c.checked=!!state.reviewed[id];
-  c.addEventListener("change",()=>{state.reviewed[id]=c.checked;save();updateNav();drawRail()});
-  return el("label",{class:"gate",for:"review-"+id},c,el("span",{},el("b",{text:"Revisão obrigatória (alto risco). "}),text));
+const TRACKERS = [
+  { id:"github_projects", label:"GitHub Projects (Recomendado)", desc:"Integra Issues, branches e PRs sem arquivos extras." },
+  { id:"local_kanban", label:"Local (docs/tasks.md Kanban)", desc:"Colunas Backlog / Doing / Review / Done direto no repo." }
+];
+
+const RISK_FACTORS = [
+  { id:"personal_data", label:"Dados pessoais (LGPD)", crit:false },
+  { id:"sensitive_data", label:"Dados sensíveis (saúde, biometria)", crit:true },
+  { id:"payments", label:"Pagamentos / cobrança", crit:true },
+  { id:"user_accounts", label:"Contas e login", crit:false },
+  { id:"third_party", label:"Integrações externas / IA", crit:false },
+  { id:"admin_panel", label:"Painel administrativo", crit:false },
+  { id:"online", label:"Multiplayer / sync online", crit:false }
+];
+
+const ECOSYSTEMS_BY_TYPE = {
+  web: [
+    { id:"php_laravel", label:"PHP / Laravel", desc:"Forte no mercado local, fácil de contratar e barato de hospedar" },
+    { id:"node_ts", label:"Node.js / TypeScript", desc:"Ecossistema JS único entre front e back" },
+    { id:"python", label:"Python (Django / FastAPI)", desc:"Rápido para CRUD, dados, automação e IA" },
+    { id:"dotnet", label:"C# / .NET", desc:"Robusto e muito comum em sistemas corporativos" },
+    { id:"java", label:"Java / Spring", desc:"Padrão enterprise com ampla mão de obra" },
+    { id:"ai_decide", label:"Deixar a IA sugerir", desc:"O agente propõe em ADR considerando seu mercado local" }
+  ],
+  mobile: [
+    { id:"flutter", label:"Flutter (Dart)", desc:"Um código para iOS e Android, muito forte no mercado" },
+    { id:"react_native", label:"React Native", desc:"Ecossistema JS/React compartilhado com web" },
+    { id:"kotlin", label:"Kotlin (Android nativo)", desc:"Nativo Android oficial, ideal para recursos do aparelho" },
+    { id:"swift", label:"Swift (iOS nativo)", desc:"Nativo iOS oficial, máxima integração Apple" },
+    { id:"pwa", label:"PWA / Web responsiva", desc:"Sem loja de apps, atualização instantânea" },
+    { id:"ai_decide", label:"Deixar a IA sugerir", desc:"O agente propõe conforme público e recursos do aparelho" }
+  ],
+  desktop: [
+    { id:"dotnet_desk", label:"C# / .NET (WPF / Avalonia)", desc:"Excelente para Windows e multiplataforma nativo" },
+    { id:"python_desk", label:"Python (PySide6 / Tkinter)", desc:"Rápido para utilitários, scripts com UI e automação" },
+    { id:"java_desk", label:"Java (JavaFX)", desc:"Multiplataforma estável e comum em sistemas comerciais" },
+    { id:"js_desk", label:"JS / Web (Electron / Tauri)", desc:"Reaproveita HTML/React/Vue no desktop" },
+    { id:"cpp_qt", label:"C++ (Qt)", desc:"Alto desempenho e controle de hardware/sistema" },
+    { id:"ai_decide", label:"Deixar a IA sugerir", desc:"O agente propõe conforme SO alvo e equipe" }
+  ],
+  game: [
+    { id:"ai_decide", label:"Recomendação por IA / Manual", desc:"A IA sugere ou você define a engine conforme 2D/3D e plataforma" },
+    { id:"godot", label:"Godot", desc:"Leve, open-source, ótima para 2D e 3D indie" },
+    { id:"unity", label:"Unity (C#)", desc:"Maior mercado de devs e assets 2D/3D/Mobile" },
+    { id:"unreal", label:"Unreal Engine", desc:"3D avançado com C++ e Blueprints" },
+    { id:"web_game", label:"Web (HTML5 / Phaser / Three.js)", desc:"Roda direto no navegador sem instalar" }
+  ]
+};
+ECOSYSTEMS_BY_TYPE.api = ECOSYSTEMS_BY_TYPE.web;
+ECOSYSTEMS_BY_TYPE.cli = [
+  { id:"python", label:"Python", desc:"Rápido para automação, dados e scripts" },
+  { id:"node_ts", label:"Node.js / TypeScript", desc:"Ecossistema npm e fácil distribuição" },
+  { id:"php_laravel", label:"PHP", desc:"Fácil para quem já mantém sistemas PHP/Laravel" },
+  { id:"dotnet", label:"C# / .NET", desc:"Binário nativo rápido para Windows/Linux" },
+  { id:"go", label:"Go", desc:"Binário único sem dependências" },
+  { id:"ai_decide", label:"Deixar a IA sugerir", desc:"O agente escolhe a linguagem mais simples" }
+];
+
+function getEcosystems(typeId){
+  return ECOSYSTEMS_BY_TYPE[typeId] || ECOSYSTEMS_BY_TYPE.web;
 }
 
-/* ---------- step renderers ---------- */
-const renderers={
- type(){
-  const riskCard=(key,tag,title,items)=>el("button",{type:"button",class:"rc "+key,"aria-pressed":String(state.risk===key),on:{click:()=>{state.risk=key;save();render()}}},
-    el("span",{class:"tag",text:tag}),el("h3",{text:title}),el("ul",{},items.map(t=>el("li",{text:t}))));
-  const typeButtons=TYPES.map(([k,t])=>el("button",{type:"button","aria-pressed":String(state.type===k),on:{click:()=>{state.type=k;recomputeRisk();save();render()}}},t));
-  const factorBox=([k,label,crit])=>{const c=el("input",{type:"checkbox"});c.checked=state.riskFactors.includes(k);
-    c.addEventListener("change",()=>{state.riskFactors=c.checked?[...state.riskFactors,k]:state.riskFactors.filter(x=>x!==k);recomputeRisk();save();render()});
-    return el("label",{},c,el("span",{},label,crit?el("small",{class:"crit",text:" · crítico"}):null))};
-  const typeName=(TYPES.find(t=>t[0]===state.type)||["","Web"])[1];
-  const sizeCards=SIZES.map(([k,t,d])=>el("button",{type:"button",class:"rc size","aria-pressed":String(state.size===k),on:{click:()=>{state.size=k;save();render()}}},el("h3",{text:t}),el("p",{class:"hint",text:d})));
-  const skipped=STEPS.filter(s=>!isStepActive(s.id)).map(s=>s.label);
-  return [stepHeader("Que projeto é este?","Tipo e tamanho decidem quais etapas aparecem e o que o agente gera. O risco decide quanto você revisa."),
-   el("div",{class:"panel"},el("h3",{text:"Tipo"}),el("div",{class:"chips"},typeButtons)),
-   el("div",{class:"panel"},el("h3",{text:"Tamanho"}),el("div",{class:"risk-cards"},sizeCards),
-     skipped.length?el("p",{class:"hint",text:"Para este tipo e tamanho, a esteira pula: "+skipped.join(", ")+"."}):null),
-   el("h3",{text:"Risco"}),
-   el("div",{class:"risk-cards"},
-     riskCard("low","Baixo risco","A IA conduz, eu respondo",["Protótipo, ferramenta interna, landing page","Sem dados sensíveis ou pagamento","A IA gera a spec, pergunta o que faltar e você só responde"]),
-     riskCard("high","Alto risco","Eu reviso e aprovo",["Dados pessoais, financeiro, saúde, sistema grande","Perfis e regras exigem sua aprovação","Testes e diff revisados por humano em todo PR"])),
-   el("div",{class:"panel"},el("h3",{text:"Marque o que se aplica"}),
-     el("p",{class:"hint",text:"Cada item marcado vira controles de segurança específicos no projeto. Um item crítico, ou 3 itens no total, sugere alto risco; você pode trocar clicando no cartão."}),
-     el("h3",{class:"sub",text:"Riscos de qualquer projeto"}),
-     el("div",{class:"checks"},COMMON_RISK_FACTORS.map(factorBox)),
-     el("h3",{class:"sub",text:"Riscos de "+typeName}),
-     el("div",{class:"checks"},(TYPE_RISK_FACTORS[state.type]||[]).map(factorBox)))];
- },
- summary(){
-  const game=state.type==="game";
-  return [stepHeader("Conte o projeto em poucas linhas","A IA completa o resto: perfis, funcionalidades, regras e as perguntas que faltam."),
-   el("div",{class:"panel"},
-     field("Nome do projeto",state.name,v=>state.name=v,{placeholder:"Ex.: Agenda Clínica Vida, Loja Pão Nosso"}),
-     field("Resumo do projeto",state.summary,v=>state.summary=v,{area:true,placeholder:EXAMPLE_SUMMARY}),
-     el("div",{class:"actions"},el("button",{type:"button",class:"link",text:"Usar exemplo da clínica",on:{click:()=>{state.summary=EXAMPLE_SUMMARY;save();render()}}})),
-     el("div",{class:"row"},field("Cliente",state.client,v=>state.client=v),field("Prazo",state.deadline,v=>state.deadline=v,{placeholder:"Ex.: 8 semanas"})),
-     aiButton("Completar com IA",async()=>{applyCompletion(await askAI(PROMPTS.complete()));render()})),
-   state.size==="small"?el("div",{class:"panel"},
-     field(game?"Objetivo do jogador":"Ação principal do visitante",state.small.action,v=>state.small.action=v,{placeholder:game?"Ex.: chegar ao fim da fase sem perder as 3 vidas":"Ex.: entrar em contato, baixar o currículo, agendar"})):null,
-   el("div",{class:"panel"},el("h3",{text:"Problema e objetivo"}),
-     el("p",{class:"hint",text:"Preencha à mão ou deixe a IA completar."}),
-     field("Problema que o projeto resolve",state.problem,v=>state.problem=v,{area:true,placeholder:"Ex.: recrutadores não conseguem ver meus projetos em um só lugar"}),
-     field("Objetivo mensurável",state.goal,v=>state.goal=v,{placeholder:"Ex.: conseguir 3 entrevistas em 2 meses"}))];
- },
- roles(){
-  const names=state.roles.map(r=>r.name).filter(Boolean);
-  const roleList=el("ul",{class:"items"});
-  roleList.replaceChildren(...state.roles.map((role,i)=>{
-      const nameInput=el("input",{type:"text",placeholder:"Perfil","aria-label":"Nome do perfil"});nameInput.value=role.name;nameInput.style.maxWidth="200px";
-      const descInput=el("input",{type:"text",placeholder:"O que faz no sistema","aria-label":"Descrição do perfil"});descInput.value=role.description||"";
-      nameInput.addEventListener("change",()=>{const old=role.name;role.name=nameInput.value;if(state.matrix[old]){state.matrix[nameInput.value]=state.matrix[old];delete state.matrix[old]}save();render()});
-      descInput.addEventListener("input",()=>{role.description=descInput.value;save()});
-      return el("li",{},nameInput,descInput,el("button",{type:"button",class:"x","aria-label":"Remover perfil",text:"×",on:{click:()=>{delete state.matrix[role.name];state.roles.splice(i,1);save();render()}}}))}),
-    el("li",{},el("button",{type:"button",class:"link",text:"+ Adicionar perfil",on:{click:()=>{state.roles.push({name:"Novo perfil",description:""});save();render()}}})));
-  const actions=state.actions.length?state.actions:state.features;
-  const table=actions.length&&names.length?el("div",{class:"mwrap"},el("table",{class:"matrix"},
-     el("thead",{},el("tr",{},el("th",{text:"Ação"}),names.map(n=>el("th",{text:n})))),
-     el("tbody",{},actions.map(a=>el("tr",{},el("td",{text:a}),names.map(n=>{const c=el("input",{type:"checkbox","aria-label":n+" pode "+a});c.checked=(state.matrix[n]||[]).includes(a);
-       c.addEventListener("change",()=>{const allowed=state.matrix[n]||[];state.matrix[n]=c.checked?[...allowed,a]:allowed.filter(x=>x!==a);save()});return el("td",{},c)})))))):el("p",{class:"hint",text:"Adicione perfis e gere as ações com a IA para montar a matriz."});
-  const api=state.type==="api";
-  return [stepHeader(api?"Quem consome a API e o que cada um pode fazer":"Quem usa e o que cada um pode fazer",api?"Cada cliente da API (app próprio, parceiro, sistema interno, administrador) é um perfil. A matriz vira escopos de acesso e testes de autorização.":"Mudar os perfis muda as regras. Ao gerar as permissões, a IA reescreve as regras de negócio que dependem de quem faz o quê."),
-   el("div",{class:"panel"},el("h3",{text:"Perfis"}),roleList),
-   el("div",{class:"panel"},el("h3",{text:"Matriz de permissões"}),
-     aiButton("Gerar permissões e regras com IA",async()=>{applyPermissions(await askAI(PROMPTS.permissions()));render()}),table),
-   needsReview("roles")?reviewGate("roles","Conferi os perfis e cada permissão da matriz."):null];
- },
- rules(){
-  const game=state.type==="game";
-  const open=state.questions.filter(q=>!q.answer).length;
-  return [stepHeader("Escopo, regras e perguntas da IA","Responda as perguntas: cada resposta pode mudar uma regra. Depois peça para a IA reanalisar."),
-   state.questions.length?el("div",{class:"panel"},el("h3",{text:"Perguntas em aberto ("+open+")"}),
-     el("div",{class:"qa"},state.questions.map(q=>{const input=el("input",{type:"text",placeholder:"Sua resposta"});input.value=q.answer||"";input.addEventListener("input",()=>{q.answer=input.value;save()});
-       return el("div",{class:"q"},el("b",{text:q.question}),q.reason?el("span",{class:"why",text:"Muda: "+q.reason}):null,input)})),
-     aiButton("Reanalisar com as respostas",async()=>{applyCompletion(await askAI(PROMPTS.complete()),true);render()})):null,
-   el("div",{class:"panel"},el("h3",{text:game?"Mecânicas":"Funcionalidades"}),editableList(state.features,game?"Adicionar mecânica":"Adicionar funcionalidade",save)),
-   el("div",{class:"panel"},el("h3",{text:game?"Regras do jogo":"Regras de negócio"}),editableList(state.rules,"Adicionar regra",save)),
-   el("div",{class:"panel"},el("h3",{text:"Integrações com outros sistemas"}),
-     el("p",{class:"hint",text:"Serviços externos que o sistema usa ou que usam o sistema. Ex.: gateway de pagamento, envio de e-mail, WhatsApp, login com Google, ERP do cliente."}),
-     editableList(state.integrations,"Adicionar integração",save)),
-   needsReview("rules")?reviewGate("rules","Li cada regra e confirmei com o cliente o que estava em dúvida."):null];
- },
- content(){
-  const game=state.type==="game";const c=state.content;
-  const later=el("input",{type:"checkbox",id:"content-later"});later.checked=!!c.later;
-  later.addEventListener("change",()=>{c.later=later.checked;save();updateNav();drawRail()});
-  return [stepHeader(game?"Textos e conteúdo do jogo":"O que o projeto vai mostrar","Conteúdo é parte da spec: o agente usa exatamente o que estiver aqui e não inventa. O que ficar faltando vira campo em branco em docs/content.md, e as telas que dependem dele só são construídas depois que você preencher."),
-   el("div",{class:"panel"},el("h3",{text:game?"Telas e fases":"Páginas ou seções"}),
-     el("p",{class:"hint",text:game?"Uma por linha. Ex.: Menu, Fase 1, Fim de jogo.":"Uma por linha. Ex.: Início, Produtos, Sobre, Contato."}),
-     editableList(state.small.pages,game?"Adicionar tela":"Adicionar página",save)),
-   el("div",{class:"panel"},el("h3",{text:game?"Textos":"Textos principais"}),
-     field(game?"História, falas, nomes":"Título, descrições, chamadas",c.texts,v=>c.texts=v,{area:true,placeholder:game?"Ex.: um entregador atravessa a cidade de madrugada…":"Ex.: Padaria Pão Nosso: pães artesanais feitos todo dia desde 1998. Peça pelo WhatsApp…"})),
-   el("div",{class:"panel"},el("h3",{text:game?"Personagens e itens":"Itens em destaque"}),
-     el("p",{class:"hint",text:game?"Um por linha: nome — descrição.":"Produtos, serviços, planos ou projetos, um por linha: nome — descrição — link."}),
-     editableList(c.items,game?"Adicionar personagem ou item":"Adicionar item",save)),
-   el("div",{class:"panel"},el("h3",{text:"Listas"}),
-     el("p",{class:"hint",text:"Uma por linha, no formato grupo: itens. Ex.: Horários: seg a sex 8h–18h · Formas de pagamento: Pix, cartão."}),
-     editableList(c.lists,"Adicionar lista",save)),
-   el("div",{class:"panel"},el("h3",{text:"Links e contatos públicos"}),
-     el("p",{class:"hint",text:"Só o que pode aparecer publicamente. Ex.: Instagram, WhatsApp, e-mail de contato."}),
-     editableList(c.links,"Adicionar link",save),
-     field("Imagens e arquivos que já existem",state.small.content,v=>state.small.content=v,{placeholder:"Ex.: logo, fotos, catálogo em PDF"})),
-   el("label",{class:"gate",for:"content-later"},later,el("span",{},el("b",{text:"Vou completar depois. "}),"Depois da spec, o agente me pergunta o que falta, com exemplos, e só constrói as telas que dependem do conteúdo quando eu responder."))];
- },
- tech(){
-  const s=state.stack,set=k=>v=>s[k]=v;
-  const T=TECH_FIELDS[state.type]||TECH_FIELDS.web;const game=state.type==="game";
-  const main=[["front",T.l1,T.p1],["back",T.l2,T.p2],["database",game?"Dados e saves":"Banco de dados",game?"Save local, nuvem…":"PostgreSQL, SQLite, MongoDB…"],["hosting",T.l4,T.p4]];
-  const advanced=[["architecture","Arquitetura","Clean, hexagonal, MVC, monolito modular…"],["patterns","Padrões","Repository, CQRS, feature folders…"],["tests","Estratégia de testes",isHighRisk()?"Unitário + integração + E2E":"Testes de fumaça"]];
-  return [stepHeader("Ferramentas do projeto","Escolha livre. O que ficar em branco o agente propõe e registra em ADR para você decidir."),
-   el("div",{class:"panel"},el("div",{class:"row"},main.map(([k,l,p])=>field(l,s[k],set(k),{placeholder:p})))),
-   el("div",{class:"panel"},el("h3",{text:isHighRisk()?"Arquitetura e testes":"Opcional no baixo risco"}),el("div",{class:"row"},advanced.map(([k,l,p])=>field(l,s[k],set(k),{placeholder:p})))),
-   el("div",{class:"panel"},el("h3",{text:"Agentes e formato"}),
-     el("div",{class:"row"},
-       selectField("Formato da spec",[["forja","Forja (docs/)"],["spec-kit","Compatível com GitHub Spec Kit"]],s.specFormat||"forja",set("specFormat")),
-       selectField("Agentes",[["auto","Automático: vários se a ferramenta suportar"],["single","Um agente, papéis em sequência"],["parallel","Vários agentes em paralelo"]],s.agents||"auto",set("agents"))),
-     field("Modelos por papel",s.models,set("models"),{placeholder:"Opcional. Ex.: forte para Analista e revisores, rápido para Implementador",hint:"Em branco, o agente escolhe pelos modelos disponíveis na ferramenta"}))];
- },
- audience(){
-  const a=state.audience,set=k=>v=>a[k]=v;
-  return [stepHeader("Para quem é o produto","O público decide o design: idade, contexto de uso e familiaridade com tecnologia mudam tamanho de texto, contraste, densidade e cores. A IA usa estas respostas na próxima etapa."),
-   el("div",{class:"panel"},
-     aiButton("Sugerir público com IA",async()=>{const r=await askAI(PROMPTS.audience());for(const k of Object.keys(EMPTY_AUDIENCE))if(str(r&&r[k]))a[k]=str(r[k]);save();render()}),
-     field("Quem é",a.who,set("who"),{placeholder:"Ex.: pacientes de uma clínica de bairro e a recepção"}),
-     el("div",{class:"row"},field("Faixa etária",a.age,set("age"),{placeholder:"Ex.: 30 a 70 anos"}),field("Contexto de uso",a.context,set("context"),{placeholder:"Ex.: no celular, com pressa, fora de casa"})),
-     el("div",{class:"row"},
-       selectField("Dispositivo principal",[["","Selecione"],["celular","Celular"],["computador","Computador"],["ambos","Ambos"]],a.device||"",set("device")),
-       selectField("Familiaridade com tecnologia",[["","Selecione"],["baixa","Baixa"],["média","Média"],["alta","Alta"]],a.tech||"",set("tech"))),
-     field("Acessibilidade",a.accessibility,set("accessibility"),{placeholder:"Ex.: textos grandes, alto contraste, leitor de tela"}),
-     field("O que o produto deve transmitir",a.feeling,set("feeling"),{placeholder:"Ex.: segurança e acolhimento"}))];
- },
- visual(){
-  const cards=state.directions.map((d,i)=>{
-    const mock=el("div",{class:"mock"});const c=d.colors;
-    mock.style.cssText=`--m-bg:${c.bg};--m-surface:${c.surface};--m-fg:${c.fg};--m-muted:${c.muted};--m-accent:${c.accent};--m-afg:${c.accent_fg};--m-line:${c.muted}33;--m-r:${d.radius}px;--m-pad:${d.density==="compact"?"8px":"14px"};--m-display:"${d.display_font}",system-ui,sans-serif;--m-body:"${d.body_font}",system-ui,sans-serif`;
-    const rows=(state.features.length?state.features:["Item de exemplo","Outro item","Mais um"]).slice(0,3);
-    mock.append(el("div",{class:"mh"},el("b",{text:state.name||"Seu produto"}),el("span",{class:"pill",text:(state.roles[0]&&state.roles[0].name)||"Usuário"})),
-      el("div",{class:"mb"},el("div",{class:"mt",text:state.goal?state.goal.slice(0,60):"Painel principal"}),
-        el("div",{class:"mc"},el("span",{class:"sm",text:"Hoje"}),rows.map(r=>el("div",{class:"mrow"},el("span",{text:r}),el("span",{class:"sm",text:"ver"})))),
-        el("div",{class:"mbtns"},el("span",{class:"b1",text:"Ação principal"}),el("span",{class:"b2",text:"Secundária"}))));
-    return el("button",{type:"button",class:"dir","aria-pressed":String(state.chosenDirection===i),on:{click:()=>{state.chosenDirection=i;save();render()}}},
-      el("div",{class:"meta"},el("h3",{text:d.name}),el("span",{class:"sw"},Object.values(c).slice(0,5).map(h=>{const x=el("i");x.style.background=h;return x}))),
-      el("p",{class:"hint",text:d.concept+" · "+d.display_font+" + "+d.body_font}),
-      (issues=>issues.length?el("p",{class:"contrast-warn",text:"Contraste abaixo de 4,5:1 em "+issues.map(x=>x.label+" ("+x.ratio.toFixed(2)+")").join(", ")+". O agente vai ajustar."}):el("p",{class:"contrast-ok",text:"Contraste AA ok"}))(contrastIssues(c)),mock);
-  });
-  const a=state.audience;const audienceLine=[a.who,a.age,a.tech&&"tecnologia "+a.tech,a.device].filter(Boolean).join(" · ");
-  return [stepHeader(state.type==="game"?"Direção de arte e interface":"Direção visual","Compare o produto em seis direções antes de decidir. As prévias usam o nome, perfis e funcionalidades do seu projeto, e a IA gera as direções pensando no público-alvo."),
-   el("p",{class:"hint",text:audienceLine?"Público considerado: "+audienceLine:"Preencha o público-alvo na etapa anterior para a IA acertar melhor."}),
-   el("div",{class:"panel"},el("div",{class:"row"},field("Tom desejado",state.tone,v=>state.tone=v,{placeholder:"Ex.: calmo e confiável, ousado, técnico"}),field("Marca ou referências",state.brand,v=>state.brand=v,{placeholder:"Cores da logo, site de referência…"})),
-     aiButton("Gerar 6 direções com IA",async()=>{applyVisual(await askAI(PROMPTS.visual()));render()})),
-   el("p",{class:"hint",text:Number.isInteger(state.chosenDirection)?"Escolhida: "+state.directions[state.chosenDirection].name+".":state.chosenDirection==="agent"?"O agente vai propor a direção a partir do público-alvo e do tom.":"Nenhuma direção escolhida ainda: clique num cartão."}),
-   el("div",{class:"dirs"},cards),
-   el("div",{class:"actions"},el("button",{type:"button",class:"link","aria-pressed":String(state.chosenDirection==="agent"),text:state.chosenDirection==="agent"?"✓ O agente vai propor a direção":"Nenhuma me serve: deixar o agente propor",on:{click:()=>{state.chosenDirection="agent";save();render()}}})),
-   el("p",{class:"hint",text:"A direção escolhida vai para o project.md como tokens; o agente gera design/tokens.json e uma página de prévia a partir dela."})];
- },
- export(){
-  const md=buildMarkdown();
-  const pre=el("pre",{text:md});const status=el("span",{class:"status"});
-  const pending=STEPS.filter(s=>needsReview(s.id)&&!state.reviewed[s.id]).map(s=>s.label);
-  const blocked=pending.length>0;
-  const empty=emptyFields();
-  return [stepHeader("Salvar o project.md","Se o seu projeto foi criado pelo modelo da Forja, baixe só o project.md e salve na raiz do projeto. Se não, baixe o kit, que já traz as instruções."),
-   blocked?el("div",{class:"gate"},el("span",{},el("b",{text:"Faltam revisões: "}),pending.join(", "),". No alto risco, o arquivo só sai depois delas.")):null,
-   empty.length?el("div",{class:"empty-warn"},el("b",{text:"Campos vazios: "}),el("span",{},empty.map(([label,step],i)=>[i?", ":"",el("button",{type:"button",class:"link",text:label,on:{click:()=>{state.step=STEPS.findIndex(s=>s.id===step);save();render();scrollTo(0,0)}}})]).flat()),
-     el("p",{class:"hint",text:"Dá para seguir assim: depois da spec, o agente pergunta o que faltar e só segue para as tarefas quando você responder. Nada é inventado."})):null,
-   el("div",{class:"panel"},
-     selectField("Qual ferramenta de IA você vai usar?",TOOLS.map(t=>[t[0],t[1]]),state.tool||"none",v=>{state.tool=v;render()}),
-     el("p",{class:"hint",text:(t=>t&&t[2]?"O kit traz o atalho /forja em "+t[2]+". Os atalhos das outras ferramentas ficam em .forja/adapters/, caso você troque.":"Sem atalho: abra o agente na pasta e peça \"rode a Forja\". Todos os atalhos ficam em .forja/adapters/.")(TOOLS.find(t=>t[0]===(state.tool||"none")))})),
-   el("div",{class:"actions"},
-     el("button",{type:"button",class:"primary",disabled:blocked,text:"Baixar kit do projeto (.zip)",on:{click:()=>downloadKit(md,status)}}),
-     el("button",{type:"button",disabled:blocked,text:"Baixar só o project.md",on:{click:()=>downloadMarkdown(md,status)}}),
-     el("button",{type:"button",disabled:blocked,text:"Copiar",on:{click:()=>navigator.clipboard.writeText(md).then(()=>status.textContent="Copiado.").catch(()=>{const sel=getSelection(),r=document.createRange();r.selectNodeContents(pre);sel.removeAllRanges();sel.addRange(r);status.textContent="Texto selecionado: use Ctrl+C."})}}),
-     el("button",{type:"button",class:"link",text:"Começar outro projeto",on:{click:()=>{state=createState();save();render()}}}),status),
-   el("div",{class:"next"},el("b",{text:"Próximos passos"}),
-     el("span",{},el("b",{text:"Projeto criado pelo modelo: "}),"clique em Baixar só o project.md e salve o arquivo na raiz do projeto, ao lado do AGENTS.md e do README.md (não dentro de .forja/)."),
-     el("span",{},el("b",{text:"Sem o modelo: "}),"crie a pasta do projeto e descompacte o kit dentro dela; o project.md já vem na raiz."),
-     el("span",{text:"Depois: abra seu agente de IA na pasta do projeto e digite /forja (ou peça \"rode a Forja\"). Ele gera a spec, faz as perguntas que faltam, gera as tarefas e para. O código só começa quando você pedir /forja implement US-01."}),
-     el("span",{class:"hint",text:"Tudo da Forja fica em .forja/. Pastas que começam com ponto podem ficar ocultas no explorador de arquivos; é normal."})),
-   pre];
- }
+function getPresetStack(eco, presetId, typeId){
+  if(typeId==="mobile"){
+    const m = {
+      flutter: {
+        fast:     { front:"Flutter (Dart)", back:"Supabase / Firebase", db:"PostgreSQL / Firestore", host:"Lojas + Cloud gerenciada", arch:"App Flutter + BaaS" },
+        free:     { front:"Flutter (Dart)", back:"API própria leve ou Firebase Free", db:"SQLite local + Firebase Free", host:"Distribuição direta / Free tier", arch:"Offline-first + Sync" },
+        maintain: { front:"Flutter (Dart + Riverpod/Bloc)", back:"API REST (Laravel / Node / .NET)", db:"PostgreSQL", host:"Play Store / App Store + VPS", arch:"App desacoplado + API REST" }
+      },
+      react_native: {
+        fast:     { front:"React Native (Expo)", back:"Expo API / Supabase", db:"PostgreSQL (Supabase)", host:"EAS Build + Supabase", arch:"Expo + BaaS" },
+        free:     { front:"React Native (Expo)", back:"API REST gratuita / Local", db:"SQLite (expo-sqlite) + Free tier", host:"EAS Free + Render/Fly Free", arch:"Local-first + API leve" },
+        maintain: { front:"React Native (TypeScript)", back:"API REST (Laravel / Node)", db:"PostgreSQL / MySQL", host:"Lojas + VPS Docker", arch:"App TS + API REST" }
+      },
+      kotlin: {
+        fast:     { front:"Kotlin + Jetpack Compose", back:"Firebase / Supabase", db:"Room (SQLite) + Cloud", host:"Google Play", arch:"MVVM Android" },
+        free:     { front:"Kotlin + Jetpack Compose", back:"Local / API simples", db:"Room (SQLite local)", host:"APK direto / Google Play", arch:"Offline-first nativo" },
+        maintain: { front:"Kotlin + Jetpack Compose", back:"API REST própria", db:"PostgreSQL + Room cache", host:"Google Play + VPS", arch:"Clean MVVM + API REST" }
+      },
+      swift: {
+        fast:     { front:"Swift + SwiftUI", back:"CloudKit / Supabase", db:"SwiftData + Cloud", host:"App Store", arch:"SwiftUI nativo" },
+        free:     { front:"Swift + SwiftUI", back:"CloudKit (Apple Free)", db:"SwiftData local", host:"App Store / TestFlight", arch:"Apple-native local-first" },
+        maintain: { front:"Swift + SwiftUI", back:"API REST própria", db:"PostgreSQL + SwiftData cache", host:"App Store + VPS", arch:"MVVM + API REST" }
+      },
+      pwa: {
+        fast:     { front:"React ou Vue + PWA", back:"API Laravel / Node", db:"PostgreSQL / MySQL", host:"Vercel / VPS simples", arch:"Web App instalável (PWA)" },
+        free:     { front:"HTML/JS + Service Worker", back:"PHP / Node leve ou estático", db:"IndexedDB / SQLite", host:"GitHub Pages / Hospedagem simples", arch:"PWA offline-first" },
+        maintain: { front:"React + TypeScript (PWA)", back:"API REST padrão", db:"PostgreSQL", host:"VPS Docker / Coolify", arch:"SPA + API REST" }
+      },
+      ai_decide: {
+        fast:     { front:"A definir em ADR (cross-platform rápido)", back:"BaaS ou API simples", db:"PostgreSQL / SQLite", host:"Lojas + Cloud", arch:"App + BaaS" },
+        free:     { front:"A definir em ADR (baixo custo)", back:"Local / Free tier", db:"SQLite local", host:"Distribuição leve / Free tier", arch:"Offline-first" },
+        maintain: { front:"A definir em ADR (fácil de contratar)", back:"API REST madura", db:"PostgreSQL", host:"Lojas + VPS", arch:"Cliente + API REST" }
+      }
+    };
+    return (m[eco] || m.ai_decide)[presetId] || m.ai_decide.fast;
+  }
+
+  if(typeId==="desktop"){
+    const d = {
+      dotnet_desk: {
+        fast:     { front:"C# + WPF (Windows) ou Avalonia", back:"Lógica integrada .NET", db:"SQLite local", host:"Instalador MSIX / Inno Setup", arch:"Monolito Desktop .NET" },
+        free:     { front:"C# + WinForms / Avalonia", back:"Local sem servidor", db:"SQLite (arquivo local)", host:"GitHub Releases (ZIP/EXE)", arch:"Offline-first portátil" },
+        maintain: { front:"C# + Avalonia UI / WPF (MVVM)", back:".NET 8 + API opcional", db:"SQLite ou SQL Server/Postgres", host:"Instalador assinado + Auto-update", arch:"MVVM em camadas" }
+      },
+      python_desk: {
+        fast:     { front:"Python + PySide6 (Qt) / CustomTkinter", back:"Python local", db:"SQLite local", host:"PyInstaller (EXE/App)", arch:"App Desktop Python" },
+        free:     { front:"Python + Tkinter / ttkbootstrap", back:"Local sem servidor", db:"SQLite / JSON local", host:"GitHub Releases", arch:"Utilitário local leve" },
+        maintain: { front:"Python + PySide6 (MVC)", back:"Python modular", db:"SQLite / PostgreSQL", host:"Instalador PyInstaller + CI", arch:"MVC desacoplado" }
+      },
+      java_desk: {
+        fast:     { front:"Java + JavaFX", back:"Java local", db:"SQLite / H2 local", host:"jpackage (instalador nativo)", arch:"Desktop JavaFX" },
+        free:     { front:"Java + Swing / JavaFX", back:"Local sem servidor", db:"H2 / SQLite embarcado", host:"JAR / jpackage no GitHub", arch:"Monolito offline" },
+        maintain: { front:"Java 21 + JavaFX", back:"Serviços Java / Spring opcional", db:"SQLite ou PostgreSQL", host:"Instalador jpackage", arch:"Camadas MVC" }
+      },
+      js_desk: {
+        fast:     { front:"Electron + React/Vue", back:"Node.js integrado", db:"SQLite (better-sqlite3)", host:"electron-builder (Releases)", arch:"Web UI em Electron" },
+        free:     { front:"Tauri + HTML/React leve", back:"Rust local (comandos simples)", db:"SQLite local", host:"GitHub Releases (binário pequeno)", arch:"Tauri local-first" },
+        maintain: { front:"Electron + TypeScript", back:"IPC tipado + Node.js", db:"SQLite local / Postgres remoto", host:"Auto-updater + Releases", arch:"Main/Renderer isolados" }
+      },
+      cpp_qt: {
+        fast:     { front:"C++ + Qt Quick / QML", back:"C++ local", db:"SQLite embarcado", host:"Instalador nativo (CMake/CPack)", arch:"Qt C++ nativo" },
+        free:     { front:"C++ + Qt Widgets (LGPL)", back:"Local sem servidor", db:"SQLite / arquivo local", host:"GitHub Releases", arch:"Binário nativo sem runtime" },
+        maintain: { front:"C++20 + Qt 6", back:"Módulos C++ testáveis", db:"SQLite / PostgreSQL", host:"CI multiplataforma + Instalador", arch:"Model/View Qt" }
+      },
+      ai_decide: {
+        fast:     { front:"A definir em ADR (UI desktop produtiva)", back:"Local", db:"SQLite local", host:"Instalador direto", arch:"Local-first" },
+        free:     { front:"A definir em ADR (sem custo de licença/infra)", back:"Local", db:"SQLite / JSON local", host:"GitHub Releases", arch:"Offline portátil" },
+        maintain: { front:"A definir em ADR (stack comum na região)", back:"Local / API opcional", db:"SQLite / PostgreSQL", host:"Instalador com atualização", arch:"Camadas desacopladas" }
+      }
+    };
+    return (d[eco] || d.ai_decide)[presetId] || d.ai_decide.fast;
+  }
+
+  if(typeId==="cli"){
+    const c = {
+      python:      { fast:"Python (Typer)", free:"Python stdlib (argparse)", maintain:"Python (Typer/Click) + pytest" },
+      node_ts:     { fast:"Node.js + Commander", free:"Node.js ESM puro", maintain:"TypeScript + Node.js + Vitest" },
+      php_laravel: { fast:"PHP + Laravel Zero", free:"PHP CLI + Symfony Console", maintain:"PHP 8 + Symfony Console + Pest" },
+      dotnet:      { fast:"C# + System.CommandLine", free:"C# Console AOT", maintain:"C# .NET 8 + xUnit" },
+      go:          { fast:"Go + Cobra", free:"Go stdlib (flag)", maintain:"Go + Cobra + go test" },
+      ai_decide:   { fast:"A definir em ADR (CLI rápida)", free:"Script / binário sem dependências", maintain:"CLI tipada com testes" }
+    };
+    const back = (c[eco] || c.ai_decide)[presetId] || c.ai_decide.fast;
+    const host = presetId==="free" ? "GitHub Releases / script local" : "Gerenciador de pacotes (npm/PyPI/Releases)";
+    return { front:"-", back, db:"Arquivo JSON / SQLite local", host, arch:"CLI em comandos modulares" };
+  }
+
+  if(typeId==="game"){
+    const online = state.riskFactors.includes("online");
+    const g = {
+      ai_decide: {
+        fast:     { front:"Definir com a IA ou manual (2D/3D rápido)", back: online?"Servidor autoritativo (a definir em ADR)":"Offline", db:"Save JSON local", host:"itch.io / Web / Steam", arch:"Definir engine no GDD/ADR" },
+        free:     { front:"Definir com a IA ou manual (engine 100% gratuita)", back: online?"Peer/servidor gratuito ou ranking":"Offline", db:"Save local", host:"itch.io / GitHub Pages", arch:"Sem custos de licença" },
+        maintain: { front:"Definir com a IA ou manual (engine popular no mercado)", back: online?"Servidor dedicado modular":"Offline", db:"Save versionado", host:"Steam / Lojas / itch.io", arch:"GDD + cenas desacopladas" }
+      },
+      godot: {
+        fast:     { front:"Godot 4 (GDScript)", back: online?"Godot Multiplayer / Nakama":"Offline", db:"Save Resource / JSON", host:"itch.io / Web export", arch:"Árvore de cenas + signals" },
+        free:     { front:"Godot 4 (MIT, zero royalties)", back: online?"WebSockets / servidor próprio barato":"Offline", db:"JSON local", host:"itch.io / Web", arch:"100% open-source" },
+        maintain: { front:"Godot 4 (GDScript ou C#)", back: online?"Servidor autoritativo separado":"Offline", db:"Save versionado", host:"Steam / itch.io", arch:"Componentes + testes GUT" }
+      },
+      unity: {
+        fast:     { front:"Unity (C#)", back: online?"Netcode / Photon":"Offline", db:"JSON / PlayerPrefs", host:"itch.io / Steam / Mobile", arch:"MonoBehaviours + ScriptableObjects" },
+        free:     { front:"Unity Personal (gratuito até receita limite)", back: online?"Mirror / Fish-Networking":"Offline", db:"JSON local", host:"itch.io / WebGL", arch:"ScriptableObjects" },
+        maintain: { front:"Unity LTS (C#)", back: online?"Servidor dedicado C#/.NET":"Offline", db:"Save criptografado/versionado", host:"Steam / App Stores", arch:"Arquitetura orientada a eventos" }
+      },
+      unreal: {
+        fast:     { front:"Unreal Engine 5 (Blueprints)", back: online?"Unreal Replication":"Offline", db:"SaveGame Unreal", host:"Steam / Epic", arch:"Gameplay Framework + Blueprints" },
+        free:     { front:"Unreal Engine 5 (grátis até US$ 1M)", back: online?"Dedicated Server próprio":"Offline", db:"SaveGame local", host:"itch.io / Epic", arch:"Blueprints + C++ mínimo" },
+        maintain: { front:"Unreal Engine 5 (C++ + Blueprints)", back: online?"Dedicated Server C++":"Offline", db:"SaveGame versionado", host:"Steam / Consoles", arch:"Core em C++ + UI em UMG" }
+      },
+      web_game: {
+        fast:     { front:"HTML5 Canvas / Phaser (JS)", back: online?"Node.js + WebSockets":"Offline no navegador", db:"LocalStorage / IndexedDB", host:"itch.io / Vercel / Pages", arch:"Game loop Web" },
+        free:     { front:"HTML5 Canvas / Phaser ou Three.js", back: online?"WebSockets Free tier":"100% client-side", db:"LocalStorage", host:"GitHub Pages / Cloudflare Pages", arch:"Estático zero custo" },
+        maintain: { front:"TypeScript + Phaser 3 ou Three.js", back: online?"Node.js (Colyseus/Socket.io)":"Offline", db:"IndexedDB + API opcional", host:"CDN / itch.io", arch:"ECS ou módulos TS tipados" }
+      }
+    };
+    return (g[eco] || g.ai_decide)[presetId] || g.ai_decide.fast;
+  }
+
+  // Web / API por ecossistema de mercado real
+  const matrix = {
+    php_laravel: {
+      fast:     { front:"React ou Vue + Tailwind", back:"PHP 8 + Laravel (API / Inertia)", db:"MySQL ou PostgreSQL", host:"VPS simples (Forge/Coolify) ou Cloud", arch:"Back-end Laravel + Front-end JS" },
+      free:     { front:"React (Vite) ou Vue + Tailwind/Bootstrap", back:"PHP 8 + Laravel (API REST)", db:"SQLite em produção ou MySQL barato", host:"Hospedagem compartilhada / VPS R$ 25", arch:"Front JS estático + API Laravel" },
+      maintain: { front:"React ou Vue + TypeScript", back:"PHP 8 + Laravel (API REST)", db:"PostgreSQL ou MySQL", host:"VPS Docker / Coolify", arch:"API Laravel + SPA JS" }
+    },
+    node_ts: {
+      fast:     { front:"Next.js (React) + Tailwind", back:"Next.js API / Node", db:"PostgreSQL (Supabase/Neon)", host:"Vercel", arch:"Monolito Next.js" },
+      free:     { front:"React (Vite) + Tailwind", back:"Node.js (Express/Fastify)", db:"SQLite / Turso ou Supabase Free", host:"Vercel (front) + Render/Fly Free", arch:"Front + API simples" },
+      maintain: { front:"React + Vite + TypeScript", back:"Node.js (Fastify/NestJS)", db:"PostgreSQL", host:"VPS Docker / Coolify", arch:"Monolito em camadas" }
+    },
+    python: {
+      fast:     { front:"Django Templates + HTMX", back:"Python + Django", db:"PostgreSQL ou SQLite", host:"Railway / Render / VPS", arch:"Monolito Django" },
+      free:     { front:"HTML/HTMX + Tailwind", back:"Python (Django ou FastAPI)", db:"SQLite / Postgres Free", host:"PythonAnywhere / Render Free", arch:"Monolito enxuto" },
+      maintain: { front:"React + TypeScript", back:"Python (Django REST ou FastAPI)", db:"PostgreSQL", host:"VPS Docker / Coolify", arch:"API + Front separados" }
+    },
+    dotnet: {
+      fast:     { front:"Blazor ou Razor Pages", back:"C# / ASP.NET Core", db:"SQL Server ou PostgreSQL", host:"Azure / VPS Docker", arch:"Monolito ASP.NET" },
+      free:     { front:"Razor Pages + Bootstrap", back:"C# / ASP.NET Core", db:"SQLite / Postgres Free", host:"VPS barata (Docker) / Azure Free", arch:"Monolito enxuto" },
+      maintain: { front:"React ou Angular + TS", back:"C# / .NET 8 Web API", db:"PostgreSQL / SQL Server", host:"Docker / Cloud", arch:"Clean Architecture simples" }
+    },
+    java: {
+      fast:     { front:"Thymeleaf ou React + TS", back:"Java + Spring Boot", db:"PostgreSQL", host:"Railway / VPS Docker", arch:"Monolito Spring Boot" },
+      free:     { front:"React (Vite) + CSS", back:"Java + Spring Boot", db:"PostgreSQL Free / H2 dev", host:"Render / Oracle Free Tier", arch:"API Spring + Front" },
+      maintain: { front:"Angular ou React + TS", back:"Java 21 + Spring Boot", db:"PostgreSQL", host:"Docker / Cloud", arch:"Camadas padrão Spring" }
+    },
+    ai_decide: {
+      fast:     { front:"A definir em ADR (stack mainstream)", back:"A definir em ADR conforme mercado", db:"PostgreSQL ou SQLite", host:"PaaS simples ou VPS", arch:"Monolito modular" },
+      free:     { front:"A definir em ADR (baixo custo)", back:"A definir em ADR (free tier / VPS)", db:"SQLite / Postgres Free", host:"Free tier ou VPS básica", arch:"Monolito enxuto" },
+      maintain: { front:"A definir em ADR (fácil de contratar)", back:"A definir em ADR (tecnologia madura)", db:"PostgreSQL", host:"Docker / VPS", arch:"Monolito modular" }
+    }
+  };
+  const s = (matrix[eco] || matrix.ai_decide)[presetId] || matrix.ai_decide.fast;
+  return typeId==="api" ? { ...s, front:"-" } : s;
+}
+
+const TECH_PRESETS = {
+  fast:     { label:"Entrega mais rápida", badge:"Produtividade", desc:"Menos peças móveis para colocar no ar rápido." },
+  free:     { label:"Custo zero / Mais barato", badge:"Baixo custo", desc:"Roda em plano gratuito ou VPS/hospedagem barata." },
+  maintain: { label:"Fácil de manter e contratar", badge:"Longo prazo", desc:"Padrão maduro que outros devs da sua região conhecem." }
 };
 
-/* ---------- empty fields shown before export: [label, step id] ---------- */
-function emptyFields(){
-  const out=[];const add=(cond,label,step)=>{if(cond&&isStepActive(step))out.push([label,step])};
-  const none=l=>!l.filter(Boolean).length;
-  add(!state.name.trim(),"nome do projeto","summary");
-  add(!state.problem.trim(),"problema","summary");
-  add(!state.goal.trim(),"objetivo","summary");
-  add(none(state.small.pages),state.type==="game"?"telas":"páginas","content");
-  add(!hasContent(),"conteúdo (textos, itens, listas)","content");
-  add(none(state.roles.map(r=>r.name)),"perfis","roles");
-  add(none(state.features),state.type==="game"?"mecânicas":"funcionalidades","rules");
-  add(!state.audience.who.trim(),"público-alvo","audience");
-  if(isStepActive("visual"))add(state.chosenDirection==null,"direção visual","visual");
-  return out;
+const VISUAL_DIRS = [
+  { id:"forja_clean", name:"Forja Editorial", desc:"Equilibrado e direto", bg:"#F4F5F7", surface:"#FFFFFF", fg:"#16202B", muted:"#5A6878", accent:"#C24A12", onAccent:"#FFFFFF", font:"Archivo + IBM Plex Sans", radius:"10px" },
+  { id:"noir_craft", name:"Studio Noturno", desc:"Moderno em tema escuro", bg:"#0E141B", surface:"#17212B", fg:"#E8EEF5", muted:"#8FA1B3", accent:"#F07A3E", onAccent:"#190C05", font:"Space Grotesk + Inter", radius:"12px" },
+  { id:"sage_calm", name:"Clínico / Calmo", desc:"Saúde, bem-estar e confiança", bg:"#F5F7F4", surface:"#FFFFFF", fg:"#1B2620", muted:"#5B6B62", accent:"#227A4B", onAccent:"#FFFFFF", font:"Fraunces + Manrope", radius:"14px" },
+  { id:"cobalt_pro", name:"SaaS Cobalto", desc:"Corporativo e limpo", bg:"#F8FAFC", surface:"#FFFFFF", fg:"#0F172A", muted:"#64748B", accent:"#2563EB", onAccent:"#FFFFFF", font:"Inter + IBM Plex Mono", radius:"8px" },
+  { id:"slate_terminal", name:"Dev / Terminal", desc:"Técnico e denso em dados", bg:"#0B1117", surface:"#131C26", fg:"#E2E8F0", muted:"#8B9BB0", accent:"#06B6D4", onAccent:"#062229", font:"IBM Plex Mono + Inter", radius:"6px" },
+  { id:"warm_paper", name:"Papel & Tinta", desc:"Editorial acolhedor e humano", bg:"#FAF7F2", surface:"#FFFFFF", fg:"#231F20", muted:"#6B625B", accent:"#9A3412", onAccent:"#FFFFFF", font:"Fraunces + IBM Plex Sans", radius:"8px" },
+  { id:"violet_modern", name:"Startup Moderna", desc:"Produto digital expressivo", bg:"#FAFAFF", surface:"#FFFFFF", fg:"#131126", muted:"#64617A", accent:"#6D28D9", onAccent:"#FFFFFF", font:"Space Grotesk + Inter", radius:"12px" },
+  { id:"high_contrast", name:"Alto Contraste", desc:"Acessibilidade máxima (AAA)", bg:"#FFFFFF", surface:"#F3F4F6", fg:"#000000", muted:"#374151", accent:"#0044CC", onAccent:"#FFFFFF", font:"Inter + Archivo", radius:"6px" }
+];
+
+const AUDIENCE_DEVICES = ["Desktop + Celular", "Mobile-first (Celular)", "Desktop (Trabalho)"];
+const AUDIENCE_TECH = ["Baixa (precisa ser óbvio)", "Média", "Alta (técnico)"];
+
+const QUICK_ROLES = ["Visitante", "Usuário comum", "Cliente", "Administrador", "Operador"];
+
+const defaultState = () => ({
+  mode: "express",
+  step: 0,
+  xrayTab: "summary",
+  name: "",
+  idea: "",
+  outOfScope: "",
+  type: "web",
+  soloGoal: "mvp",
+  soloHours: "5to10",
+  size: "small",
+  sizeManual: false,
+  delivery: "shape_up",
+  appetite: "2 semanas",
+  tracker: "github_projects",
+  riskFactors: [],
+  trackManual: null, // null = auto
+  ecosystem: "php_laravel",
+  localMarket: "",
+  techPreset: "fast",
+  front: "React ou Vue + Tailwind",
+  back: "PHP 8 + Laravel (API / Inertia)",
+  db: "MySQL ou PostgreSQL",
+  host: "VPS simples (Forge/Coolify) ou Cloud",
+  arch: "Back-end Laravel + Front-end JS",
+  rollback: "Reverter deploy na plataforma (1 clique) + manter migrações reversíveis.",
+  dod: "",
+  roles: ["Usuário comum", "Administrador"],
+  contentNotes: "",
+  audienceWho: "Usuários em desktop e celular, familiaridade média.",
+  audienceDevice: "Desktop + Celular",
+  audienceTech: "Média",
+  visualTone: "",
+  visualDir: "forja_clean"
+});
+
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    return { ...defaultState(), ...JSON.parse(raw) };
+  }catch{ return defaultState(); }
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* Theme */
+function applyTheme(t){
+  if(t==="dark"||t==="light") document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+}
+applyTheme(localStorage.getItem(THEME_KEY));
+document.getElementById("themeBtn").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme:dark)").matches);
+  const next = isDark ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+});
+
+/* Derived logic */
+function getTrack(){
+  if(state.trackManual) return state.trackManual;
+  const hasCrit = state.riskFactors.some(id => RISK_FACTORS.find(r=>r.id===id)?.crit);
+  return (hasCrit || state.riskFactors.length >= 3) ? "high" : "low";
 }
 
-/* ---------- apply AI answers ---------- */
-function applyCompletion(r,isReanalysis){
-  if(!r||typeof r!=="object")throw new Error("resposta vazia");
-  state.name=str(r.name)||state.name;state.problem=str(r.problem)||state.problem;state.goal=str(r.goal)||state.goal;
-  const roles=list(r.roles).map(x=>({name:str(x&&x.name),description:str(x&&x.description)})).filter(x=>x.name);
-  if(roles.length&&(!isReanalysis||!state.roles.length))state.roles=roles;
-  else roles.forEach(x=>{if(!state.roles.some(y=>y.name.toLowerCase()===x.name.toLowerCase()))state.roles.push(x)});
-  if(str(r.main_action)&&!state.small.action)state.small.action=str(r.main_action);
-  const integrations=list(r.integrations).map(str).filter(Boolean);if(integrations.length&&!state.integrations.filter(Boolean).length)state.integrations.splice(0,Infinity,...integrations);
-  const pages=list(r.pages).map(str).filter(Boolean);if(pages.length&&!state.small.pages.filter(Boolean).length)state.small.pages.splice(0,Infinity,...pages);
-  const features=list(r.features).map(str).filter(Boolean);if(features.length)state.features=features;
-  const rules=list(r.rules).map(str).filter(Boolean);if(rules.length)state.rules=rules;
-  const answered=state.questions.filter(q=>q.answer);
-  const fresh=list(r.questions).map(q=>({question:str(q&&q.question),reason:str(q&&q.reason),answer:""})).filter(q=>q.question&&!answered.some(x=>x.question===q.question));
-  state.questions=[...answered,...fresh];
-  state.reviewed={};save();
-}
-function applyPermissions(r){
-  const actions=list(r&&r.actions).map(str).filter(Boolean);if(!actions.length)throw new Error("a IA não trouxe ações");
-  state.actions=actions;state.matrix={};
-  for(const role of state.roles){const allowed=list(r.matrix&&r.matrix[role.name]).map(str);state.matrix[role.name]=actions.filter(a=>allowed.includes(a))}
-  const rules=list(r.rules).map(str).filter(Boolean);if(rules.length)state.rules=[...new Set([...state.rules,...rules])];
-  delete state.reviewed.roles;delete state.reviewed.rules;save();
-}
-function applyVisual(r){
-  const directions=list(r&&r.directions).map(x=>{const c=x&&x.colors||{};
-    const colors={bg:hex(c.bg),surface:hex(c.surface),fg:hex(c.fg),muted:hex(c.muted),accent:hex(c.accent),accent_fg:hex(c.accent_fg)};
-    if(Object.values(colors).some(v=>!v))return null;
-    return {name:str(x.name)||"Direção",concept:str(x.concept),colors,display_font:FONTS.includes(x.display_font)?x.display_font:"Archivo",body_font:FONTS.includes(x.body_font)?x.body_font:"Inter",radius:Math.max(0,Math.min(24,parseInt(x.radius)||8)),density:x.density==="compact"?"compact":"comfortable"}}).filter(Boolean);
-  if(!directions.length)throw new Error("nenhuma direção válida");
-  state.directions=directions.slice(0,6);state.chosenDirection=null;save();
+function getSteps(){
+  const base = [
+    { id:"idea", title:"Ideia & Contexto", sub:"Escopo, tipo e tempo" },
+    { id:"build", title:"Entrega, Risco & Stack", sub:"Ritmo, segurança e preset" }
+  ];
+  if(state.mode === "full"){
+    base.push(
+      { id:"roles", title:"Perfis & Conteúdo", sub:"Quem usa e textos" },
+      { id:"visual", title:"Público & Visual", sub:"Direção e estilo" }
+    );
+  }
+  base.push({ id:"export", title:"Exportar", sub:"Gerar project.md" });
+  return base;
 }
 
-/* ---------- markdown ---------- */
+function applyPreset(presetId, typeId, ecoId){
+  const t = typeId || state.type;
+  const ecos = getEcosystems(t);
+  let eco = ecoId || state.ecosystem;
+  if(!ecos.some(e=>e.id===eco)) eco = ecos[0].id;
+  const p = getPresetStack(eco, presetId || state.techPreset, t);
+  if(!p) return;
+  state.ecosystem = eco;
+  state.techPreset = presetId || state.techPreset;
+  state.front = p.front;
+  state.back = p.back;
+  state.db = p.db;
+  state.host = p.host;
+  state.arch = p.arch;
+}
+
+function getDeliveryRecommendation(){
+  if(state.soloGoal==="mvp" || state.soloHours==="lt5"){
+    return { id:"shape_up", reason:"Para MVP ou menos de 5h/semana, Shape Up evita que você passe meses polindo sem lançar." };
+  }
+  if(state.soloGoal==="product" && (state.soloHours==="10to20" || state.soloHours==="gt20")){
+    return { id:"kanban", reason:"Para produto contínuo com bom tempo semanal, Kanban (WIP = 1) mantém entrega constante sem burocracia." };
+  }
+  return { id:"scrumban", reason:"Com ritmo intermediário, Scrumban ajuda a fechar metas semanais sem perder flexibilidade." };
+}
+
+function openAiModal(kind){
+  const dlg = document.getElementById("aiDialog");
+  const title = document.getElementById("aiModalTitle");
+  const hint = document.getElementById("aiModalHint");
+  const promptEl = document.getElementById("aiModalPrompt");
+  const statusEl = document.getElementById("aiModalStatus");
+  statusEl.textContent = "";
+
+  const typeLabel = TYPES.find(t=>t.id===state.type)?.label || state.type;
+  const goalLabel = SOLO_GOALS.find(g=>g.id===state.soloGoal)?.label || state.soloGoal;
+  const hoursLabel = SOLO_HOURS.find(h=>h.id===state.soloHours)?.label || state.soloHours;
+  const ecoLabel = getEcosystems(state.type).find(e=>e.id===state.ecosystem)?.label || state.ecosystem;
+
+  if(kind==="delivery"){
+    title.textContent = "Ajuda da IA: Modelo de Entrega";
+    hint.textContent = "Cole este prompt no seu chat de IA para decidir entre Kanban, Shape Up ou Scrumban com base na sua rotina.";
+    promptEl.textContent = `Sou dev solo e estou planejando este projeto:\n- Projeto: ${state.name || "Sem nome"}\n- Tipo: ${typeLabel} | Tamanho: ${state.size} | Risco: ${getTrack().toUpperCase()}\n- Objetivo: ${goalLabel}\n- Tempo disponível: ${hoursLabel}\n- Ideia resumida: ${state.idea || "(ainda não preenchida)"}\n\nQual modelo de entrega faz mais sentido para mim: Kanban (WIP=1), Shape Up (ciclos com appetite) ou Scrumban (sprints curtas)? Responda em português de forma direta, apontando prós, contras e qual escolher.`;
+  } else if(kind==="visual"){
+    title.textContent = "Ajuda da IA: Design System + Página de Exemplo (baixo consumo de tokens)";
+    hint.textContent = "Cole este prompt na IA. Ele pede um arquivo enxuto de design system e uma página exemplo em HTML+CSS puro, sem desperdiçar tokens.";
+    promptEl.textContent = `Crie um Design System enxuto para este projeto economizando tokens (sem frameworks pesados, sem textos longos nem comentários óbvios):\n\nContexto:\n- Projeto: ${state.name || "Sem nome"} (${typeLabel})\n- Ideia: ${state.idea || "(a definir)"}\n- Público: ${state.audienceWho}\n- Dispositivo: ${state.audienceDevice} | Familiaridade técnica: ${state.audienceTech}\n- Tom / referências: ${state.visualTone || "Limpo, moderno e fácil de usar"}\n\nEntregue APENAS:\n1) Um bloco compacto \`design/tokens.json\` (cores bg/surface/fg/muted/accent com contraste WCAG >= 4,5:1, fontes display/body, radius, espaçamento).\n2) Um único arquivo \`design/preview.html\` leve (HTML + CSS variables puro, < 180 linhas) mostrando uma página real de exemplo deste produto: cabeçalho, ação principal, card/lista de itens e um alerta.`;
+  } else {
+    title.textContent = "Ajuda da IA: Stack pensando no mercado local";
+    hint.textContent = "Cole este prompt na IA para receber uma recomendação realista considerando mão de obra da sua região e custo.";
+    promptEl.textContent = `Preciso escolher a stack técnica de um projeto como dev solo, mas pensando no futuro: se eu precisar contratar ou passar a manutenção para outros desenvolvedores da minha região, não posso escolher tecnologia exótica.\n\nContexto:\n- Projeto: ${state.name || "Sem nome"} (${typeLabel}, tamanho ${state.size}, trilha ${getTrack().toUpperCase()})\n- Ecossistema preferido: ${ecoLabel}\n- Mercado local / facilidade de contratar: ${state.localMarket || "Não informado (considere stacks amplamente dominadas no mercado brasileiro, como PHP/Laravel, Node/React, Python/Django, C#/.NET)"}\n- Prioridade atual: ${TECH_PRESETS[state.techPreset]?.label || "-"}\n- Ideia: ${state.idea || "(ainda não preenchida)"}\n\nRecomende front-end, back-end, banco, hospedagem e arquitetura simples, justificando: (1) facilidade de achar dev para manutenção, (2) custo mensal inicial, (3) velocidade para dev solo.`;
+  }
+  dlg.showModal();
+}
+
+function computeMeter(){
+  const hrs = SOLO_HOURS.find(h=>h.id===state.soloHours)?.cap || 8;
+  const sizeCost = state.size==="large" ? 18 : state.size==="medium" ? 11 : 5;
+  const riskCost = state.riskFactors.length * 2 + (getTrack()==="high" ? 4 : 0);
+  const load = sizeCost + riskCost;
+  const ratio = Math.min(100, Math.round((load / (hrs + 4)) * 65));
+
+  if(ratio >= 80){
+    return {
+      pct: ratio, color: "var(--danger)",
+      label: "Alerta de sobrecarga",
+      msg: `Escopo (${state.size}) + ${state.riskFactors.length} fatores de risco exigem fôlego alto para ${SOLO_HOURS.find(h=>h.id===state.soloHours)?.label}. Considere cortar itens para Fora do Escopo ou usar Shape Up.`
+    };
+  }
+  if(ratio >= 55){
+    return {
+      pct: ratio, color: "var(--warn)",
+      label: "Atenção ao ritmo",
+      msg: "Equilibrado, desde que mantenha WIP = 1 e corte extras na v1."
+    };
+  }
+  return {
+    pct: ratio, color: "var(--ok)",
+    label: "Saudável para solo dev",
+    msg: "Tamanho e risco compatíveis com suas horas semanais."
+  };
+}
+
+/* DOM helper */
+function el(tag, attrs={}, ...children){
+  const n = document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs)){
+    if(v==null) continue;
+    if(k.startsWith("aria-")){ if(v!==false || k==="aria-pressed" || k==="aria-selected") n.setAttribute(k, String(v)); continue; }
+    if(v===false) continue;
+    if(k==="class") n.className = v;
+    else if(k==="text") n.textContent = v;
+    else if(k==="html") n.innerHTML = v;
+    else if(k==="on") for(const [ev,fn] of Object.entries(v)) n.addEventListener(ev, fn);
+    else n.setAttribute(k, v===true ? "" : String(v));
+  }
+  for(const c of children.flat()){
+    if(c==null || c===false) continue;
+    n.append(typeof c==="string" ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+
+/* Generate project.md */
 function buildMarkdown(){
-  const bullets=(items,empty="_A definir._")=>items.filter(Boolean).length?items.filter(Boolean).map(x=>"- "+x).join("\n"):empty;
-  const free=v=>v||"_Não definido: o agente propõe em ADR._";
-  const game=state.type==="game";const s=state.stack;const T=TECH_FIELDS[state.type]||TECH_FIELDS.web;
-  const names=state.roles.map(r=>r.name).filter(Boolean);
-  const matrixActions=state.actions.length?state.actions:state.features.filter(Boolean);
-  const matrix=matrixActions.length&&names.length?`| Ação | ${names.join(" | ")} |\n|---|${names.map(()=>"---").join("|")}|\n`+matrixActions.map(a=>`| ${a} | ${names.map(n=>(state.matrix[n]||[]).includes(a)?"✔":"").join(" | ")} |`).join("\n"):"_Matriz não gerada._";
-  const d=Number.isInteger(state.chosenDirection)?state.directions[state.chosenDirection]:null;
-  const typeLabel=(TYPES.find(t=>t[0]===state.type)||["","Web"])[1];
-  const sizeLabel=(SIZES.find(t=>t[0]===state.size)||["","Médio"])[1];
-  const factorList=riskFactorsFor(state.type);
-  const riskFactorLabels=state.riskFactors.map(k=>{const f=factorList.find(x=>x[0]===k)||[k,k,false];return "`"+k+"` "+f[1]+(f[2]?" (crítico)":"")});
-  const a=state.audience;
-  const smallMd=state.size==="small"?`
-**${game?"Objetivo do jogador":"Ação principal"}:** ${state.small.action||"-"}
-`:"";
-  const c=state.content;
-  const contentMd=isStepActive("content")?`
-## Conteúdo
-**Status:** ${hasContent()?(c.later?"parcial: o usuário vai completar em docs/content.md antes das histórias que dependem dele":"informado abaixo"):"PENDENTE: o usuário vai preencher em docs/content.md antes das histórias que dependem dele"}
+  const track = getTrack();
+  const goalObj = SOLO_GOALS.find(g=>g.id===state.soloGoal);
+  const hoursObj = SOLO_HOURS.find(h=>h.id===state.soloHours);
+  const delivObj = DELIVERY_MODELS.find(d=>d.id===state.delivery);
+  const trackObj = TRACKERS.find(t=>t.id===state.tracker);
+  const typeObj = TYPES.find(t=>t.id===state.type);
+  const dirObj = VISUAL_DIRS.find(d=>d.id===state.visualDir);
 
-### ${game?"Telas e fases":"Páginas ou seções"}
-${bullets(state.small.pages)}
+  const ecoObj = getEcosystems(state.type).find(e=>e.id===state.ecosystem);
 
-### Textos
-${c.texts.trim()||"_Pendente._"}
+  const dodText = state.dod.trim() || (track==="high"
+    ? "Testes unitários + integração + E2E nas regras críticas; saída real de testes/lint/typecheck anexada; Review Brief + aprovação humana por micro-lote."
+    : "Build sem erro + testes de fumaça por funcionalidade principal + verificação de responsividade/erros no console.");
 
-### ${game?"Personagens e itens":"Itens em destaque"}
-${bullets(c.items,"_Pendente._")}
-
-### Listas
-${bullets(c.lists,"_Pendente._")}
-
-### Links e contatos públicos
-${bullets(c.links,"_Nenhum._")}
-
-**Imagens e arquivos existentes:** ${state.small.content||"-"}
-`:"";
-  const rolesMd=isStepActive("roles")?`
+  const extraFull = state.mode==="full" ? `
 ## Perfis
-${state.roles.length?state.roles.map(r=>`- **${r.name}**${r.description?": "+r.description:""}`).join("\n"):"_A definir._"}
+${state.roles.length ? state.roles.map(r=>`- **${r}**`).join("\n") : "- **Usuário comum**"}
 
-## Permissões
-${matrix}
-`:"";
-  const audienceMd=isStepActive("audience")?`
+## Conteúdo
+${state.contentNotes.trim() || "_A definir na etapa spec (docs/content.md)._"}
+
 ## Público-alvo
-- **Quem:** ${a.who||"-"}
-- **Faixa etária:** ${a.age||"-"}
-- **Contexto de uso:** ${a.context||"-"}
-- **Dispositivo principal:** ${a.device||"-"}
-- **Familiaridade com tecnologia:** ${a.tech||"-"}
-- **Acessibilidade:** ${a.accessibility||"-"}
-- **Deve transmitir:** ${a.feeling||"-"}
-`:"";
-  const visualMd=!isStepActive("visual")?"":!d?`
-## Visual
-**Direção escolhida:** _Nenhuma: o agente propõe a partir do público-alvo e do tom._
-Tom: ${state.tone||"-"} · Marca/referências: ${state.brand||"-"}
-`:`
-## Visual
-**Direção escolhida:** ${d.name}. ${d.concept}
-${(issues=>issues.length?"**Contraste a corrigir:** "+issues.map(x=>x.label+" "+x.ratio.toFixed(2)+":1").join(", ")+" (mínimo 4,5:1).\n":"")(contrastIssues(d.colors))}Tom: ${state.tone||"-"} · Marca/referências: ${state.brand||"-"}
+- **Quem:** ${state.audienceWho}
+- **Dispositivo principal:** ${state.audienceDevice}
+- **Familiaridade técnica:** ${state.audienceTech}
 
+## Visual
+${state.visualDir==="ai_custom"
+  ? `**Direção escolhida:** _Gerar Design System com a IA na etapa visual (economia de tokens): criar \`design/tokens.json\` enxuto + \`design/preview.html\` compacto (< 180 linhas, CSS variables puro) com página exemplo do produto._\n- **Tom / referências:** ${state.visualTone.trim() || "Limpo, moderno e adequado ao público-alvo"}`
+  : `**Direção escolhida:** ${dirObj ? dirObj.name : "Padrão"} (${dirObj ? dirObj.font : "-"}) · Tom: ${state.visualTone.trim() || "-"}
 \`\`\`json
-${JSON.stringify({colors:d.colors,display_font:d.display_font,body_font:d.body_font,radius:d.radius,density:d.density},null,2)}
-\`\`\`
-`;
+${dirObj ? JSON.stringify({ colors:{ bg:dirObj.bg, surface:dirObj.surface, fg:dirObj.fg, muted:dirObj.muted, accent:dirObj.accent }, font:dirObj.font, radius:dirObj.radius }, null, 2) : "{}"}
+\`\`\``}
+` : "";
+
   return `---
-forja: 4
-project: ${state.name||"Sem nome"}
-client: ${state.client||"-"}
+forja: 5
+project: ${state.name.trim() || "Sem nome"}
 type: ${state.type}
-size: ${state.size||"medium"}
-track: ${state.risk||"low"}
+size: ${state.size}
+track: ${track}
+delivery_model: ${state.delivery}
+appetite: ${state.delivery==="shape_up" ? state.appetite : "-"}
+task_tracker: ${state.tracker}
+solo_goal: ${state.soloGoal}
+solo_hours_week: ${state.soloHours}
+ecosystem: ${state.ecosystem}
+local_market: ${state.localMarket.trim() || "-"}
 risk_factors: [${state.riskFactors.join(", ")}]
-spec_format: ${s.specFormat||"forja"}
-agents: ${s.agents||"auto"}
-human_reviewed: ${isHighRisk()?Object.keys(state.reviewed).filter(k=>state.reviewed[k]).join(", ")||"none":"not required"}
+spec_format: forja
+agents: auto
 created_at: ${new Date().toISOString().slice(0,10)}
 ---
 
-# ${state.name||"Sem nome"}
+# ${state.name.trim() || "Sem nome"}
 
-## Resumo
-${state.summary||"_A definir._"}
+## Contexto Solo & Entrega
+- **Tipo:** ${typeObj?.label} · **Tamanho:** ${state.size} · **Trilha:** ${track.toUpperCase()}
+- **Objetivo:** ${goalObj?.label} · **Disponibilidade:** ${hoursObj?.label}
+- **Modelo de entrega:** ${delivObj?.label}${state.delivery==="shape_up" ? ` (Appetite: ${state.appetite})` : ""}
+- **Controle de tarefas:** ${trackObj?.label}
 
-**Problema:** ${state.problem||"_A definir._"}
+## Ideia, Funcionalidades e Regras
+${state.idea.trim() || "_A detalhar com o agente na etapa spec._"}
 
-**Objetivo:** ${state.goal||"_A definir._"} · **Prazo:** ${state.deadline||"-"}
+## Fora do Escopo (v1 — Proibido implementar agora)
+${state.outOfScope.trim() || "_Sem restrições extras informadas (evitar abstrações e telas não pedidas)._"}
 
-**Tipo:** ${typeLabel} · **Tamanho:** ${sizeLabel}
-${smallMd}${contentMd}
-## Risco
-**Trilha:** ${isHighRisk()?"ALTA: spec aprovada antes do código; testes e diff revisados por humano em todo PR; checklist de segurança.":"BAIXA: o agente conduz sem portões de revisão; testes de fumaça."}
-${bullets(riskFactorLabels,"- Nenhum fator de risco marcado")}
-${rolesMd}
-## ${game?"Mecânicas":"Funcionalidades"}
-${bullets(state.features)}
+## Risco e Controles
+**Trilha:** ${track==="high" ? "ALTA — micro-lotes obrigatórios, Review Brief antes do diff, gates automáticos (testes/lint/typecheck) e revisão humana." : "BAIXA — agente conduz em lotes pequenos com testes de fumaça."}
+${state.riskFactors.length ? state.riskFactors.map(id=>`- ${RISK_FACTORS.find(r=>r.id===id)?.label || id}`).join("\n") : "- Nenhum fator de risco crítico marcado"}
 
-## ${game?"Regras do jogo":"Regras de negócio"}
-${bullets(state.rules,state.size==="small"?"_Nenhuma._":"_A definir._")}
+## Definition of Done (DoD)
+${dodText}
 
-## Integrações
-${bullets(state.integrations,"_Nenhuma._")}
+## Técnico (Ecossistema: ${ecoObj?.label || state.ecosystem} · Prioridade: ${TECH_PRESETS[state.techPreset]?.label || "Custom"})
+- **Mercado local / equipe:** ${state.localMarket.trim() || "_Não informado (priorizar stack com ampla mão de obra para manutenção)._"}
 
-## Perguntas e respostas
-${state.questions.length?state.questions.map(q=>`- **${q.question}**\n  ${q.answer||"_Em aberto: confirmar com o cliente._"}`).join("\n"):"_Nenhuma._"}
-
-## Técnico
 | Item | Escolha |
 |---|---|
-| ${T.l1} | ${free(s.front)} |
-| ${T.l2} | ${free(s.back)} |
-| ${game?"Dados e saves":"Banco de dados"} | ${free(s.database)} |
-| ${T.l4} | ${free(s.hosting)} |
-| Arquitetura | ${free(s.architecture)} |
-| Padrões | ${free(s.patterns)} |
-| Testes | ${s.tests||(isHighRisk()?"Unitário + integração + E2E":"Testes de fumaça")} |
-| Segurança | ${isHighRisk()?"OWASP ASVS nível 2 + todos os controles de security.md":"OWASP ASVS nível 1 + controles mínimos"} |
-| Modelos por papel | ${s.models||"_Automático, conforme orchestration.md._"} |
-${audienceMd}${visualMd}`;
-}
-/* ---------- project kit: project.md + Forja instructions in one .zip ---------- */
-const RAW_BASE="https://raw.githubusercontent.com/daniel0052/forja/main/.forja/";
-/* everything from Forja lives in .forja/; only the chosen tool's shortcut goes where that tool looks for it */
-const KIT_FILES={
- ".forja/workflow.md":"workflow.md",
- ".forja/security.md":"security.md",
- ".forja/orchestration.md":"orchestration.md",
- ".forja/adapters/claude/forja.md":"adapters/claude/forja.md",
- ".forja/adapters/antigravity/forja.md":"adapters/antigravity/forja.md",
- ".forja/adapters/gemini/forja.toml":"adapters/gemini/forja.toml",
- ".forja/adapters/copilot/forja.prompt.md":"adapters/copilot/forja.prompt.md",
- ".forja/adapters/cursor/forja.mdc":"adapters/cursor/forja.mdc"
-};
-/* [id, label, shortcut destination in the project, source] */
-const TOOLS=[
- ["claude","Claude Code",".claude/commands/forja.md","adapters/claude/forja.md"],
- ["antigravity","Antigravity",".agents/workflows/forja.md","adapters/antigravity/forja.md"],
- ["gemini","Gemini CLI",".gemini/commands/forja.toml","adapters/gemini/forja.toml"],
- ["copilot","Copilot (VS Code)",".github/prompts/forja.prompt.md","adapters/copilot/forja.prompt.md"],
- ["cursor","Cursor",".cursor/rules/forja.mdc","adapters/cursor/forja.mdc"],
- ["none","Codex ou outra (sem atalho)",null,null]
-];
-const KIT_AGENTS_MD="## Forja\nWhen asked for /forja or a Forja step (spec, clarify, decisions, plan, tasks, visual, implement <id>), read .forja/workflow.md and follow it.\n";
-const slug=s=>(s||"projeto").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9.]+/g,"-").replace(/^-|-$/g,"")||"projeto";
-/* same folder first (site or local server); file:// blocks fetch, so fall back to the GitHub copy */
-async function fetchForjaFile(path){
-  try{const r=await fetch(path,{cache:"no-store"});if(r.ok)return await r.text()}catch(e){}
-  const r=await fetch(RAW_BASE+path,{cache:"no-store"});
-  if(!r.ok)throw new Error("não consegui ler "+path);
-  return await r.text();
-}
-async function buildKit(md){
-  if(!window.JSZip)throw new Error("o gerador de .zip não carregou; verifique a internet");
-  const zip=new JSZip();
-  zip.file("project.md",md);
-  zip.file("AGENTS.md",KIT_AGENTS_MD);
-  zip.file("CLAUDE.md","Read and follow AGENTS.md.\n");
-  zip.file("GEMINI.md","Read and follow AGENTS.md.\n");
-  const tool=TOOLS.find(t=>t[0]===state.tool);
-  const entries=Object.entries(KIT_FILES);
-  if(tool&&tool[2])entries.push([tool[2],tool[3]]);
-  const texts=await Promise.all(entries.map(([,src])=>fetchForjaFile(src)));
-  entries.forEach(([dest],i)=>zip.file(dest,texts[i]));
-  return zip.generateAsync({type:"blob"});
-}
-async function downloadKit(md,status){
-  status.className="busy";status.textContent="Montando o kit…";
-  try{
-    const blob=await buildKit(md);const filename=slug(state.name)+"-forja.zip";
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();
-    status.className="status";status.textContent="Kit baixado: "+filename+". Descompacte dentro da pasta do projeto.";
-  }catch(e){status.className="status";status.textContent="Não deu para montar o kit ("+(e&&e.message||"erro")+"). Use Baixar só o project.md e siga o passo alternativo do README."}
-}
-async function downloadMarkdown(md,status){
-  try{const downloads=window.claude&&claude.use?await claude.use("downloads"):null;
-    if(downloads){await downloads.save({filename:"project.md",data:md});status.textContent="Arquivo salvo.";return}}catch(e){status.textContent="O download foi recusado. Use Copiar.";return}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));a.download="project.md";document.body.append(a);a.click();a.remove();
-  status.textContent="Download iniciado. Salve o project.md na raiz do projeto, ao lado do AGENTS.md. Se nada baixou, use Copiar.";
+| Front-end / Interface | ${state.front || "-"} |
+| Back-end / Lógica | ${state.back || "-"} |
+| Banco / Dados | ${state.db || "-"} |
+| Hospedagem / Distribuição | ${state.host || "-"} |
+| Arquitetura | ${state.arch || "-"} |
+| Operação & Rollback mínimo | ${state.rollback || "-"} |
+${extraFull}`;
 }
 
-/* ---------- render ---------- */
-function drawRail(){
-  let n=0;
-  document.getElementById("rail").replaceChildren(...STEPS.map((s,i)=>{
-    const active=isStepActive(s.id);if(active)n++;
-    const unlocked=active&&(i===0||STEPS.slice(0,i).every((_,j)=>canAdvance(j)));
-    const done=active&&i<state.step&&canAdvance(i);
-    const btn=el("button",{type:"button",disabled:!unlocked,"aria-current":i===state.step?"step":false,class:!active?"skip":done?"done":"",title:active?false:"Não se aplica a este tipo ou tamanho",on:{click:()=>{state.step=i;save();render()}}},
-      el("span",{class:"n",text:!active?"–":done?"✓":String(n)}),s.label+(needsReview(s.id)?" · revisão":""));
-    return el("li",{},btn)}));
+/* Step Renderers */
+function renderIdeaStep(){
+  const card1 = el("div",{class:"card"},
+    el("div",{class:"card-title"},
+      el("h2",{text:"1. O que vamos construir?"}),
+      el("span",{class:"tag-pill",text:"Entrada unificada"})
+    ),
+    el("div",{class:"field"},
+      el("label",{class:"field-label",for:"inpName"},"Nome do projeto"),
+      el("input",{id:"inpName",type:"text",placeholder:"Ex.: Agenda Clínica, Monitor de Preços, HabitFlow…",value:state.name,on:{input:e=>{state.name=e.target.value;save();renderXray();}}})
+    ),
+    el("div",{class:"field"},
+      el("label",{class:"field-label",for:"inpIdea"},
+        el("span",{text:"Ideia + funcionalidades + regras (tudo junto)"}),
+        el("span",{class:"field-hint",text:"A IA separa FR e BR na spec"})
+      ),
+      el("textarea",{id:"inpIdea",placeholder:"Descreva em texto livre ou bullets. Ex:\n- App para agendar consultas e enviar lembrete\n- Só admin pode cancelar horário de outro profissional\n- Não permitir dois agendamentos no mesmo horário",on:{input:e=>{state.idea=e.target.value;save();renderXray();}}}, state.idea)
+    ),
+    el("div",{class:"field"},
+      el("label",{class:"field-label",for:"inpOos"},
+        el("span",{text:"Fora do Escopo na v1 (Anti-Feature Creep)"}),
+        el("span",{class:"field-hint",text:"Opcional, mas recomendado"})
+      ),
+      el("input",{id:"inpOos",type:"text",placeholder:"Ex.: Sem app mobile nativo, sem multi-idioma, sem painel de métricas avançado",value:state.outOfScope,on:{input:e=>{state.outOfScope=e.target.value;save();renderXray();}}})
+    )
+  );
+
+  const card2 = el("div",{class:"card"},
+    el("div",{class:"card-title"},
+      el("h2",{text:"2. Contexto do Dev Solo"}),
+      el("span",{class:"tag-pill",text:"Ajusta tamanho e alertas"})
+    ),
+    el("div",{class:"field"},
+      el("div",{class:"field-label"},"Tipo do projeto"),
+      el("div",{class:"chips"},
+        TYPES.map(t=>el("button",{
+          type:"button",class:"chip","aria-pressed":state.type===t.id,
+          title:t.desc,
+          on:{click:()=>{state.type=t.id;applyPreset(state.techPreset,t.id);save();render();}}
+        }, t.label))
+      )
+    ),
+    el("div",{class:"grid-2"},
+      el("div",{class:"field"},
+        el("div",{class:"field-label"},"Objetivo principal"),
+        el("div",{class:"chips"},
+          SOLO_GOALS.map(g=>el("button",{
+            type:"button",class:"chip","aria-pressed":state.soloGoal===g.id,
+            on:{click:()=>{
+              state.soloGoal=g.id;
+              if(!state.sizeManual) state.size = g.suggestSize;
+              state.delivery = g.suggestDelivery;
+              save(); render();
+            }}
+          }, g.label))
+        )
+      ),
+      el("div",{class:"field"},
+        el("div",{class:"field-label"},"Tempo disponível por semana"),
+        el("div",{class:"chips"},
+          SOLO_HOURS.map(h=>el("button",{
+            type:"button",class:"chip","aria-pressed":state.soloHours===h.id,
+            on:{click:()=>{state.soloHours=h.id;save();renderXray();renderStageOnlyChips();}}
+          }, h.label))
+        )
+      )
+    ),
+    el("details",{class:"adv"},
+      el("summary",{}, el("span",{text:`Ajustes avançados · Tamanho atual: ${state.size}`}), el("span",{text:"▾"})),
+      el("div",{class:"adv-body"},
+        el("div",{class:"field"},
+          el("div",{class:"field-label"},"Forçar tamanho do projeto"),
+          el("div",{class:"chips"},
+            ["small","medium","large"].map(sz=>el("button",{
+              type:"button",class:"chip","aria-pressed":state.size===sz,
+              on:{click:()=>{state.size=sz;state.sizeManual=true;save();render();}}
+            }, sz==="small"?"Pequeno (MVP enxuto)":sz==="medium"?"Médio":"Grande"))
+          )
+        )
+      )
+    )
+  );
+
+  return [
+    el("div",{class:"stage-head"},
+      el("span",{class:"eyebrow",text:"Passo 1"}),
+      el("h1",{text:"Defina a ideia e seu fôlego real"}),
+      el("p",{text:"Sem formulários separados para cada detalhe. Escreva livremente e escolha seu contexto solo."})
+    ),
+    card1, card2
+  ];
 }
-function updateNav(){
-  const i=state.step,id=STEPS[i].id;
-  document.getElementById("prevBtn").disabled=prevStep(i)<0;
-  const next=document.getElementById("nextBtn");next.hidden=nextStep(i)<0;next.disabled=!canAdvance(i);
-  document.getElementById("navinfo").textContent=!canAdvance(i)?(id==="type"?"Escolha tipo, tamanho e risco para continuar":id==="summary"?"Escreva o resumo para continuar":id==="visual"?"Clique numa direção para escolher":id==="content"?"Preencha o conteúdo ou marque que vai completar depois":"Marque a revisão para continuar"):stepLabel();
+
+function renderStageOnlyChips(){ render(); }
+
+function renderBuildStep(){
+  const track = getTrack();
+  const delivRec = getDeliveryRecommendation();
+  const recLabel = DELIVERY_MODELS.find(d=>d.id===delivRec.id)?.label || delivRec.id;
+
+  const cardDelivery = el("div",{class:"card"},
+    el("div",{class:"card-title"},
+      el("h2",{text:"1. Modelo de Entrega & Tarefas"}),
+      el("button",{type:"button",class:"btn ai",on:{click:()=>openAiModal("delivery")}}, "✦ Pedir ajuda à IA")
+    ),
+    el("div",{class:"ai-banner"},
+      el("div",{class:"ai-banner-text"},
+        el("strong",{text:`Sugestão para seu perfil: ${recLabel}`}),
+        el("div",{class:"field-hint",text:delivRec.reason})
+      ),
+      state.delivery !== delivRec.id
+        ? el("button",{type:"button",class:"btn primary",style:"padding:7px 12px;font-size:.82rem",on:{click:()=>{state.delivery=delivRec.id;save();render();}}}, "Aplicar sugestão")
+        : el("span",{class:"sel-tag",text:"✓ Em uso"})
+    ),
+    el("div",{class:"choice-grid"},
+      DELIVERY_MODELS.map(m=>{
+        const sel = state.delivery===m.id;
+        return el("button",{
+          type:"button",class:"choice-card","aria-pressed":sel,
+          on:{click:()=>{state.delivery=m.id;save();render();}}
+        },
+          sel ? el("span",{class:"sel-tag",text:"✓ Selecionado"}) : null,
+          el("div",{class:"c-head"}, el("span",{text:m.label}), el("span",{class:"c-badge",text:m.badge})),
+          el("div",{class:"c-desc",text:m.desc})
+        );
+      })
+    ),
+    state.delivery==="shape_up" ? el("div",{class:"field"},
+      el("div",{class:"field-label"},"Appetite (teto de tempo antes de cortar escopo)"),
+      el("div",{class:"chips"},
+        ["1 semana","2 semanas","4 semanas","6 semanas"].map(ap=>el("button",{
+          type:"button",class:"chip","aria-pressed":state.appetite===ap,
+          on:{click:()=>{state.appetite=ap;save();render();}}
+        }, ap))
+      )
+    ) : null,
+    el("div",{class:"field"},
+      el("div",{class:"field-label"},"Onde controlar as tarefas"),
+      el("div",{class:"choice-grid"},
+        TRACKERS.map(tr=>{
+          const sel = state.tracker===tr.id;
+          return el("button",{
+            type:"button",class:"choice-card","aria-pressed":sel,
+            on:{click:()=>{state.tracker=tr.id;save();render();}}
+          },
+            sel ? el("span",{class:"sel-tag",text:"✓ Selecionado"}) : null,
+            el("div",{class:"c-head"}, el("span",{text:tr.label})),
+            el("div",{class:"c-desc",text:tr.desc})
+          );
+        })
+      )
+    )
+  );
+
+  const cardRisk = el("div",{class:"card"},
+    el("div",{class:"card-title"},
+      el("h2",{text:"2. Fatores de Risco & Revisão"}),
+      el("span",{class:`pill ${track}`,text:`Trilha ${track.toUpperCase()}`})
+    ),
+    el("div",{class:"chips"},
+      RISK_FACTORS.map(rf=>{
+        const on = state.riskFactors.includes(rf.id);
+        return el("button",{
+          type:"button",class:`chip ${rf.crit?"crit":""}`,"aria-pressed":on,
+          on:{click:()=>{
+            state.riskFactors = on ? state.riskFactors.filter(x=>x!==rf.id) : [...state.riskFactors, rf.id];
+            save(); render();
+          }}
+        }, (rf.crit?"★ ":"")+rf.label);
+      })
+    ),
+    el("p",{class:"field-hint",text:track==="high"
+      ? "Trilha ALTA ativa: exige micro-lotes obrigatórios (Small Batching), Review Brief antes do diff e saída real de testes/lint/typecheck."
+      : "Trilha BAIXA: fluxo rápido com testes de fumaça. Fatores com ★ ativam trilha alta automaticamente."}),
+    el("details",{class:"adv"},
+      el("summary",{}, el("span",{text:"Forçar trilha ou personalizar DoD"}), el("span",{text:"▾"})),
+      el("div",{class:"adv-body"},
+        el("div",{class:"chips"},
+          [{id:null,l:"Automático"},{id:"low",l:"Forçar Baixa"},{id:"high",l:"Forçar Alta"}].map(o=>el("button",{
+            type:"button",class:"chip","aria-pressed":state.trackManual===o.id,
+            on:{click:()=>{state.trackManual=o.id;save();render();}}
+          }, o.l))
+        ),
+        el("div",{class:"field"},
+          el("label",{class:"field-label",for:"inpDod"},"Definition of Done (DoD) customizado (opcional)"),
+          el("input",{id:"inpDod",type:"text",placeholder:"Deixe vazio para usar o padrão da trilha",value:state.dod,on:{input:e=>{state.dod=e.target.value;save();renderXray();}}})
+        )
+      )
+    )
+  );
+
+  const ecosystems = getEcosystems(state.type);
+  const isGame = state.type==="game";
+  const cardTech = el("div",{class:"card"},
+    el("div",{class:"card-title"},
+      el("h2",{text:isGame?"3. Engine & Tecnologia do Jogo":"3. Stack pensando em mercado e manutenção"}),
+      el("button",{type:"button",class:"btn ai",on:{click:()=>openAiModal("stack")}}, "✦ Pedir recomendação à IA")
+    ),
+    el("div",{class:"field"},
+      el("div",{class:"field-label"},
+        el("span",{text:isGame?"Engine / Abordagem (recomendação por IA ou manual)":"Ecossistema dominante (fácil de contratar / manter na sua região)"}),
+        el("span",{class:"field-hint",text:TYPES.find(t=>t.id===state.type)?.label})
+      ),
+      el("div",{class:"chips"},
+        ecosystems.map(ec=>el("button",{
+          type:"button",class:"chip","aria-pressed":state.ecosystem===ec.id,
+          title:ec.desc,
+          on:{click:()=>{applyPreset(state.techPreset, state.type, ec.id);save();render();}}
+        }, ec.label))
+      )
+    ),
+    el("div",{class:"field"},
+      el("label",{class:"field-label",for:"inpMarket"},
+        el("span",{text:isGame?"Plataforma alvo, 2D/3D ou equipe (opcional)":"Contexto do mercado local / equipe (opcional)"}),
+        el("span",{class:"field-hint",text:"Vai para o project.md e para o prompt da IA"})
+      ),
+      el("input",{id:"inpMarket",type:"text",placeholder:isGame?"Ex.: Jogo 2D pixel art para PC/Web, equipe de 1 dev":"Ex.: Na minha região domina PHP/Laravel; preciso achar devs fácil se o sistema crescer",value:state.localMarket,on:{input:e=>{state.localMarket=e.target.value;save();renderXray();}}})
+    ),
+    el("div",{class:"field"},
+      el("div",{class:"field-label"},"Prioridade de trade-off"),
+      el("div",{class:"choice-grid"},
+        Object.entries(TECH_PRESETS).map(([id,p])=>{
+          const sel = state.techPreset===id;
+          return el("button",{
+            type:"button",class:"choice-card","aria-pressed":sel,
+            on:{click:()=>{applyPreset(id, state.type, state.ecosystem);save();render();}}
+          },
+            sel ? el("span",{class:"sel-tag",text:"✓ Selecionado"}) : null,
+            el("div",{class:"c-head"}, el("span",{text:p.label}), el("span",{class:"c-badge",text:p.badge})),
+            el("div",{class:"c-desc",text:p.desc})
+          );
+        })
+      )
+    ),
+    el("div",{class:"xray-list",style:"background:var(--surface-2);padding:12px;border-radius:10px;border:1px solid var(--line)"},
+      el("div",{class:"xray-item"}, el("span",{text:isGame?"Engine / Linguagem":"Interface"}), el("strong",{text:state.front})),
+      el("div",{class:"xray-item"}, el("span",{text:isGame?"Servidor / Rede":"Back-end / Lógica"}), el("strong",{text:state.back})),
+      el("div",{class:"xray-item"}, el("span",{text:isGame?"Saves / Dados":"Banco / Dados"}), el("strong",{text:state.db})),
+      el("div",{class:"xray-item",style:"border:none;padding:0"}, el("span",{text:isGame?"Publicação & Arq.":"Hospedagem & Arq."}), el("strong",{text:`${state.host} · ${state.arch}`}))
+    ),
+    el("details",{class:"adv",open:isGame && state.ecosystem==="ai_decide"},
+      el("summary",{}, el("span",{text:isGame?"Definir engine/stack manualmente ou ajustar rollback":"Ajustar stack manualmente ou plano de rollback"}), el("span",{text:"▾"})),
+      el("div",{class:"adv-body"},
+        el("div",{class:"grid-2"},
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Front-end"), el("input",{type:"text",value:state.front,on:{input:e=>{state.front=e.target.value;save();renderXray();}}})),
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Back-end"), el("input",{type:"text",value:state.back,on:{input:e=>{state.back=e.target.value;save();renderXray();}}})),
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Banco de dados"), el("input",{type:"text",value:state.db,on:{input:e=>{state.db=e.target.value;save();renderXray();}}})),
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Hospedagem"), el("input",{type:"text",value:state.host,on:{input:e=>{state.host=e.target.value;save();renderXray();}}})),
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Arquitetura"), el("input",{type:"text",value:state.arch,on:{input:e=>{state.arch=e.target.value;save();renderXray();}}})),
+          el("div",{class:"field"}, el("label",{class:"field-label"},"Rollback mínimo"), el("input",{type:"text",value:state.rollback,on:{input:e=>{state.rollback=e.target.value;save();renderXray();}}}))
+        )
+      )
+    )
+  );
+
+  return [
+    el("div",{class:"stage-head"},
+      el("span",{class:"eyebrow",text:"Passo 2"}),
+      el("h1",{text:"Como entregar, proteger e construir"}),
+      el("p",{text:"Escolha um preset que caiba no seu bolso e na sua rotina. Tudo pode ser refinado depois com o agente."})
+    ),
+    cardDelivery, cardRisk, cardTech
+  ];
 }
+
+function renderRolesStep(){
+  return [
+    el("div",{class:"stage-head"},
+      el("span",{class:"eyebrow",text:"Modo Completo"}),
+      el("h1",{text:"Perfis e Conteúdo"}),
+      el("p",{text:"Marque os perfis que interagem com o sistema e anote conteúdos fixos (se houver)."})
+    ),
+    el("div",{class:"card"},
+      el("div",{class:"card-title"}, el("h2",{text:"Perfis de acesso"})),
+      el("div",{class:"chips"},
+        QUICK_ROLES.map(r=>{
+          const on = state.roles.includes(r);
+          return el("button",{
+            type:"button",class:"chip","aria-pressed":on,
+            on:{click:()=>{
+              state.roles = on ? state.roles.filter(x=>x!==r) : [...state.roles, r];
+              save(); render();
+            }}
+          }, r);
+        })
+      ),
+      el("div",{class:"field"},
+        el("label",{class:"field-label",for:"inpContent"},"Textos, páginas ou itens em destaque (opcional)"),
+        el("textarea",{id:"inpContent",placeholder:"Ex.: Home com 3 planos de preço, FAQ com 5 perguntas…",on:{input:e=>{state.contentNotes=e.target.value;save();renderXray();}}}, state.contentNotes)
+      )
+    )
+  ];
+}
+
+function renderVisualStep(){
+  const isAiCustom = state.visualDir === "ai_custom";
+  return [
+    el("div",{class:"stage-head"},
+      el("span",{class:"eyebrow",text:"Modo Completo"}),
+      el("h1",{text:"Público-alvo e Direção Visual"}),
+      el("p",{text:"Escolha uma base visual ou peça para a IA gerar um Design System enxuto com página de exemplo."})
+    ),
+    el("div",{class:"card"},
+      el("div",{class:"card-title"},
+        el("h2",{text:"1. Público-alvo"}),
+        el("span",{class:"tag-pill",text:state.audienceDevice})
+      ),
+      el("div",{class:"field"},
+        el("label",{class:"field-label",for:"inpAud"},"Quem usa e em qual contexto"),
+        el("input",{id:"inpAud",type:"text",value:state.audienceWho,on:{input:e=>{state.audienceWho=e.target.value;save();renderXray();}}})
+      ),
+      el("div",{class:"grid-2"},
+        el("div",{class:"field"},
+          el("div",{class:"field-label"},"Dispositivo principal"),
+          el("div",{class:"chips"},
+            AUDIENCE_DEVICES.map(dv=>el("button",{
+              type:"button",class:"chip","aria-pressed":state.audienceDevice===dv,
+              on:{click:()=>{state.audienceDevice=dv;save();render();}}
+            }, dv))
+          )
+        ),
+        el("div",{class:"field"},
+          el("div",{class:"field-label"},"Familiaridade com tecnologia"),
+          el("div",{class:"chips"},
+            AUDIENCE_TECH.map(tc=>el("button",{
+              type:"button",class:"chip","aria-pressed":state.audienceTech===tc,
+              on:{click:()=>{state.audienceTech=tc;save();render();}}
+            }, tc))
+          )
+        )
+      )
+    ),
+    el("div",{class:"card"},
+      el("div",{class:"card-title"},
+        el("h2",{text:"2. Design System & Direção Visual"}),
+        el("button",{type:"button",class:"btn ai",on:{click:()=>openAiModal("visual")}}, "✦ Gerar Design System com IA")
+      ),
+      el("div",{class:"ai-banner"},
+        el("div",{class:"ai-banner-text"},
+          el("strong",{text:"Não gostou das opções abaixo?"}),
+          el("div",{class:"field-hint",text:"Marque 'Criar com a IA' ou clique em 'Gerar Design System com IA' para obter tokens.json + uma página exemplo enxuta (baixo gasto de tokens)."})
+        ),
+        el("button",{
+          type:"button",
+          class:`chip`,
+          "aria-pressed":isAiCustom,
+          on:{click:()=>{state.visualDir="ai_custom";save();render();}}
+        }, "Criar Design System com a IA")
+      ),
+      el("div",{class:"field"},
+        el("label",{class:"field-label",for:"inpTone"},"Tom visual ou referências (opcional)"),
+        el("input",{id:"inpTone",type:"text",placeholder:"Ex.: Minimalista estilo Linear, acolhedor, sem cara de sistema antigo",value:state.visualTone,on:{input:e=>{state.visualTone=e.target.value;save();renderXray();}}})
+      ),
+      el("div",{class:"dir-grid"},
+        VISUAL_DIRS.map(d=>{
+          const sel = state.visualDir===d.id;
+          return el("button",{
+            type:"button",class:"dir-card","aria-pressed":sel,
+            on:{click:()=>{state.visualDir=d.id;save();render();}}
+          },
+            sel ? el("span",{class:"sel-tag",text:"✓ Selecionado"}) : null,
+            el("div",{class:"dir-preview",style:`background:${d.bg};color:${d.fg};border-radius:${d.radius}`},
+              el("strong",{text:d.name,style:`font-size:.95rem`}),
+              el("span",{text:d.desc,style:`font-size:.74rem;color:${d.muted}`}),
+              el("span",{text:d.font,style:`font-size:.7rem;color:${d.muted}`}),
+              el("span",{text:"Ação principal",style:`align-self:flex-start;background:${d.accent};color:${d.onAccent};padding:4px 9px;border-radius:6px;font-size:.75rem;font-weight:700`})
+            ),
+            el("div",{class:"dir-swatches"},
+              [d.bg,d.surface,d.fg,d.accent].map(c=>el("span",{style:`background:${c}`}))
+            )
+          );
+        })
+      )
+    )
+  ];
+}
+
+function renderExportStep(){
+  const md = buildMarkdown();
+  const statusEl = el("span",{class:"toast"});
+  return [
+    el("div",{class:"stage-head"},
+      el("span",{class:"eyebrow",text:"Pronto"}),
+      el("h1",{text:"Seu project.md está pronto"}),
+      el("p",{text:"Salve na raiz do projeto ao lado do AGENTS.md e rode /forja no seu agente."})
+    ),
+    el("div",{class:"card"},
+      el("div",{style:"display:flex;gap:10px;flex-wrap:wrap;align-items:center"},
+        el("button",{type:"button",class:"btn primary",on:{click:()=>{
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([md],{type:"text/markdown"}));
+          a.download = "project.md";
+          document.body.append(a); a.click(); a.remove();
+          statusEl.textContent = "project.md baixado!";
+        }}}, "Baixar project.md"),
+        el("button",{type:"button",class:"btn",on:{click:async()=>{
+          try{ await navigator.clipboard.writeText(md); statusEl.textContent = "Copiado para a área de transferência!"; }
+          catch{ statusEl.textContent = "Selecione e copie o bloco abaixo."; }
+        }}}, "Copiar Markdown"),
+        statusEl
+      ),
+      el("pre",{class:"md-preview",style:"max-height:52vh",text:md})
+    )
+  ];
+}
+
+const RENDERERS = {
+  idea: renderIdeaStep,
+  build: renderBuildStep,
+  roles: renderRolesStep,
+  visual: renderVisualStep,
+  export: renderExportStep
+};
+
+function renderXray(){
+  const body = document.getElementById("xrayBody");
+  const track = getTrack();
+  if(state.xrayTab === "md"){
+    body.replaceChildren(el("pre",{class:"md-preview",text:buildMarkdown()}));
+    return;
+  }
+
+  const meter = computeMeter();
+  const deliv = DELIVERY_MODELS.find(d=>d.id===state.delivery)?.label.split(" ")[0] || state.delivery;
+
+  const items = [
+    el("div",{class:"badges-row"},
+      el("span",{class:"pill",text:TYPES.find(t=>t.id===state.type)?.label || state.type}),
+      el("span",{class:"pill",text:`Tamanho: ${state.size}`}),
+      el("span",{class:`pill ${track}`,text:`Trilha: ${track.toUpperCase()}`}),
+      el("span",{class:"pill",text:deliv})
+    ),
+    el("div",{class:"meter-box"},
+      el("div",{class:"meter-head"},
+        el("span",{text:"Termômetro Escopo × Tempo"}),
+        el("span",{text:meter.label,style:`color:${meter.color}`})
+      ),
+      el("div",{class:"meter-track"},
+        el("div",{class:"meter-fill",style:`width:${meter.pct}%;background:${meter.color}`})
+      ),
+      el("p",{class:"meter-msg",text:meter.msg})
+    ),
+    el("div",{class:"xray-list"},
+      el("div",{class:"xray-item"}, el("span",{text:"Projeto"}), el("strong",{text:state.name.trim() || "Sem nome"})),
+      el("div",{class:"xray-item"}, el("span",{text:"Tempo/sem"}), el("strong",{text:SOLO_HOURS.find(h=>h.id===state.soloHours)?.label || "-"})),
+      el("div",{class:"xray-item"}, el("span",{text:"Tarefas"}), el("strong",{text:state.tracker==="github_projects"?"GitHub Projects":"tasks.md Kanban"})),
+      el("div",{class:"xray-item"}, el("span",{text:"Ecossistema"}), el("strong",{text:getEcosystems(state.type).find(e=>e.id===state.ecosystem)?.label || "-"})),
+      el("div",{class:"xray-item"}, el("span",{text:"Prioridade"}), el("strong",{text:TECH_PRESETS[state.techPreset]?.label || "-"})),
+      el("div",{class:"xray-item"}, el("span",{text:"Riscos"}), el("strong",{text:state.riskFactors.length ? `${state.riskFactors.length} marcado(s)` : "Nenhum"}))
+    )
+  ];
+  if(track==="high"){
+    items.push(el("div",{class:"meter-box",style:"border-color:var(--ember);background:var(--ember-soft)"},
+      el("strong",{text:"Salvaguardas Alto Risco",style:"font-size:.82rem;color:var(--ember)"}),
+      el("p",{class:"meter-msg",style:"color:var(--fg)",text:"• Micro-lotes obrigatórios (Small Batching)\n• Review Brief antes de cada diff\n• Saída real de testes/lint/typecheck"})
+    ));
+  }
+  body.replaceChildren(...items);
+}
+
 function render(){
-  document.getElementById("stage").replaceChildren(el("section",{class:"step"},...renderers[STEPS[state.step].id]()));
-  drawRail();updateNav();
+  const steps = getSteps();
+  if(state.step >= steps.length) state.step = steps.length - 1;
+  const cur = steps[state.step];
+
+  document.getElementById("modeExpress").setAttribute("aria-pressed", state.mode==="express");
+  document.getElementById("modeFull").setAttribute("aria-pressed", state.mode==="full");
+
+  /* Stepper */
+  document.getElementById("stepper").replaceChildren(
+    ...steps.map((s,i)=>el("li",{},
+      el("button",{
+        type:"button",
+        class: i < state.step ? "done" : "",
+        "aria-current": i===state.step ? "step" : false,
+        on:{click:()=>{state.step=i;save();render();window.scrollTo(0,0);}}
+      },
+        el("span",{class:"num",text:i < state.step ? "✓" : String(i+1)}),
+        el("span",{class:"s-meta"},
+          el("span",{class:"s-title",text:s.title}),
+          el("span",{class:"s-sub",text:s.sub})
+        )
+      )
+    ))
+  );
+
+  /* Progress */
+  const pct = Math.round(((state.step + 1) / steps.length) * 100);
+  document.getElementById("progText").textContent = `${state.step + 1} / ${steps.length}`;
+  document.getElementById("progFill").style.width = `${pct}%`;
+
+  /* Stage */
+  const nodes = RENDERERS[cur.id]();
+  const nav = el("div",{class:"stage-nav"},
+    el("button",{type:"button",class:"btn",disabled:state.step===0,on:{click:()=>{state.step--;save();render();window.scrollTo(0,0);}}}, "← Voltar"),
+    state.step < steps.length - 1
+      ? el("button",{type:"button",class:"btn primary",on:{click:()=>{state.step++;save();render();window.scrollTo(0,0);}}}, "Continuar →")
+      : el("span",{class:"field-hint",text:"Fim da esteira"})
+  );
+  document.getElementById("stage").replaceChildren(...nodes, nav);
+
+  /* X-Ray tabs */
+  document.getElementById("tabSummary").setAttribute("aria-selected", state.xrayTab==="summary");
+  document.getElementById("tabMd").setAttribute("aria-selected", state.xrayTab==="md");
+  renderXray();
 }
-document.getElementById("prevBtn").addEventListener("click",()=>{const j=prevStep(state.step);if(j>=0){state.step=j;save();render();scrollTo(0,0)}});
-document.getElementById("nextBtn").addEventListener("click",()=>{const j=nextStep(state.step);if(canAdvance(state.step)&&j>=0){state.step=j;save();render();scrollTo(0,0)}});
+
+document.getElementById("modeExpress").addEventListener("click", ()=>{ state.mode="express"; state.step=0; save(); render(); });
+document.getElementById("modeFull").addEventListener("click", ()=>{ state.mode="full"; state.step=0; save(); render(); });
+document.getElementById("tabSummary").addEventListener("click", ()=>{ state.xrayTab="summary"; save(); render(); });
+document.getElementById("tabMd").addEventListener("click", ()=>{ state.xrayTab="md"; save(); render(); });
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("Limpar o rascunho atual?")){ state=defaultState(); save(); render(); }
+});
+document.getElementById("aiModalClose").addEventListener("click", ()=>document.getElementById("aiDialog").close());
+document.getElementById("aiModalCopy").addEventListener("click", async ()=>{
+  const txt = document.getElementById("aiModalPrompt").textContent;
+  const st = document.getElementById("aiModalStatus");
+  try{ await navigator.clipboard.writeText(txt); st.textContent = "Prompt copiado!"; }
+  catch{ st.textContent = "Selecione e copie o texto acima."; }
+});
+
 render();
 </script>
+</body>
+</html>

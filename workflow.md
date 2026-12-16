@@ -4,7 +4,7 @@ Este arquivo é neutro: serve para qualquer agente (Claude Code, Codex, Antigrav
 
 Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `project.md` na raiz do projeto atual.
 
-**Comandos:** `spec` · `clarify` · `decisions` · `plan` · `tasks` · `visual` · `implement <id>`
+**Comandos:** `onboard` · `spec` · `clarify` · `decisions` · `plan` · `tasks` · `visual` · `implement <id>`
 
 **Ordem fixa, em qualquer trilha:** spec → perguntas respondidas → decisões, plano, tarefas e visual → implementação.
 - **Sem etapa** (`/forja` ou "rode a Forja"): faça a próxima etapa que ainda falta, nessa ordem, e siga até onde a regra permitir:
@@ -24,6 +24,11 @@ Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `pro
 | `size` | `small`, `medium`, `large` | quanto o agente gera |
 | `track` | `low`, `high` | quanto o humano revisa |
 | `risk_factors` | lista, ex.: `[online, in_app_purchases]` | controles de segurança específicos (ver `security.md`) |
+| `delivery_model` | `kanban`, `shape_up`, `scrumban` | fluxo das tarefas (`kanban`: WIP=1; `shape_up`: corte por `appetite`) |
+| `appetite` | ex.: `2 semanas` | teto de tempo antes de cortar escopo no Shape Up |
+| `task_tracker` | `github_projects`, `local_kanban` | onde controlar tarefas (`local_kanban` usa colunas em `docs/tasks.md`) |
+| `solo_goal` / `solo_hours_week` | ex.: `mvp`, `5to10` | calibragem de escopo e alertas para dev solo |
+| `ecosystem` / `local_market` | ex.: `php_laravel` | padrão técnico dominante para manutenção futura e contratação |
 | `spec_format` | `forja`, `spec-kit` | layout dos arquivos |
 | `agents` | `auto`, `single`, `parallel` | como os papéis rodam |
 
@@ -41,6 +46,7 @@ Não baixe nem instale ferramentas externas sem o usuário pedir.
 - Não invente regra de negócio **nem conteúdo**. Perguntas "Em aberto", dúvidas novas e campos vazios (`-`) do `project.md` vão para `docs/questions.md`, cada um com a suposição que você usou para seguir e a coluna **Bloqueia** (quais histórias não podem ser implementadas sem a resposta).
 - **Conteúdo é spec.** Textos, nomes, itens, listas, números e links que aparecem para o usuário final vêm de `docs/content.md`, nunca de suposição. Ver "Conteúdo" abaixo.
 - A seção **Permissões** é contrato: cada ✔ vira uma regra de autorização testável; o que não tem ✔ é proibido para aquele perfil.
+- **Fora do Escopo (v1 — Anti-Feature Creep):** respeite estritamente a seção "Fora do Escopo" do `project.md`. É proibido criar abstrações, endpoints, configurações ou telas que não foram pedidas para a v1.
 
 ## Trilha (`track`)
 | | `low` | `high` |
@@ -106,9 +112,16 @@ Em `game`, "Mecânicas" e "Regras do jogo" substituem funcionalidades e regras d
 
 ## Etapas
 
+### 0. `onboard` (Projeto existente / Brownfield)
+Quando o repositório já tiver código e ainda não usar a Forja:
+1. Leia a estrutura do projeto (dependências, rotas/endpoints, schema de banco, autenticação, testes e CI) sem alterar código de produção.
+2. Gere um rascunho de `project.md` (estado atual), `docs/spec.md` (funcionalidades existentes), `docs/data-model.md`, `docs/adr/` (decisões já tomadas no código) e `docs/security.md` (lacunas encontradas).
+3. Registre tudo que estiver ambíguo ou sem teste no código em `docs/questions.md` e **pare** para revisão humana. Após aprovação, novas demandas seguem o fluxo normal (`spec` → `tasks` → `implement <id>`).
+
 ### 1. `spec` → `docs/spec.md`, `docs/stories/` e `docs/content.md`
 PRD: visão, objetivo e métrica, personas (de **Perfis**), FR, NFR, BR, escopo e fora do escopo.
 Uma história por arquivo (`docs/stories/US-01-<slug>.md`) com critérios **Dado / Quando / Então**, cada um com id. Inclua critérios negativos para as permissões ("Dado um Paciente, quando tenta X, então recebe 403").
+- **Fatiamento obrigatório (proibido US gigante):** nunca junte o sistema inteiro ou um módulo grande em uma única `US`. Cada história deve ser uma **fatia vertical pequena** (3 a 6 critérios de aceite no máximo, revisável em um PR curto). Quebre fluxos amplos em histórias separadas (ex.: `US-01` criar registro, `US-02` listar/filtrar, `US-03` editar/cancelar com permissões) e separe o setup inicial do projeto das histórias de negócio.
 Em tipos com interface, gere também `docs/content.md` (ver "Conteúdo"). Se ele tiver campos em branco, termine a etapa listando o que falta preencher, mesmo na trilha `low`.
 
 ### 1b. `clarify` → perguntas ao usuário, respostas nos documentos
@@ -122,14 +135,19 @@ Depois da spec, e sempre que houver perguntas abertas em `docs/questions.md` ou 
 Um ADR por escolha técnica (`docs/adr/0001-<slug>.md`): contexto, decisão, alternativas, consequências. Modelo de dados com diagrama mermaid `erDiagram`, marcando campos pessoais e sensíveis. Em `api` e `web` com back-end, também `docs/api/openapi.yaml` (ver "Web e API").
 
 ### 3. `plan` → `docs/plan.md` e `docs/security.md`
-Estrutura de pastas conforme a arquitetura escolhida, fases de entrega, riscos técnicos, diagrama mermaid da arquitetura e a estratégia de testes da trilha. `docs/security.md` segue `security.md`.
+Estrutura de pastas conforme a arquitetura escolhida, fases de entrega, riscos técnicos, diagrama mermaid da arquitetura, **Definition of Done (DoD)** por trilha/risco, **Operação mínima & Rollback** (onde ficam logs, variáveis críticas e como reverter rápido em produção) e a estratégia de testes da trilha. `docs/security.md` segue `security.md`.
 Em `game`, crie também `docs/playtest.md`: uma seção por mecânica, com o que observar e o resultado esperado (ex.: "pulo alto: segurar 250 ms sobe ~140 px"). Em `implement`, ao concluir uma mecânica, marque o item e anote o que mudou de valor.
 
 ### 4. `tasks` → `docs/tasks.md`
-Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa cabe num PR pequeno.
+Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa cabe num PR pequeno. Se uma única `US` gerar mais de 5 tarefas, **quebre essa `US` em histórias menores** antes de seguir para a implementação.
+- Se `task_tracker: local_kanban`, estruture `docs/tasks.md` em colunas (`## Backlog`, `## Doing`, `## Review`, `## Done`).
+- Se `task_tracker: github_projects`: verifique se a GitHub CLI está instalada e autenticada (`gh auth status`).
+  - Se estiver disponível: crie ou vincule um quadro no GitHub Projects (`gh project create` / `gh project item-add`) alinhado ao `delivery_model` (`Kanban`: colunas `Backlog`, `Doing`, `Review`, `Done`; `Shape Up`: ciclo/appetite + `Betting`, `Building`, `Shipped`; `Scrumban`: colunas + marcos/milestones semanais). Crie **uma Issue por tarefa ou história** (`gh issue create`) citando o id (`US-01`, `T-01`), dependências e critérios de aceite, e registre o número da Issue (`#12`) em `docs/tasks.md`.
+  - Se `gh` não estiver instalado/autenticado ou não houver repositório remoto: não trave o fluxo — avise o usuário e use `docs/tasks.md` em formato Kanban como fallback.
+- Se `delivery_model: kanban`, mantenha **WIP = 1** (apenas uma história/tarefa em `Doing` por vez). Se `delivery_model: shape_up`, valide se o conjunto de tarefas cabe no `appetite` e corte o excesso para "Fora do Escopo" antes de seguir.
 
 ### 5. `visual` e agente
-- Se a seção **Visual** disser que nenhuma direção foi escolhida, proponha uma a partir do **Público-alvo** e do tom, explicando a escolha em `tokens.json`.
+- Se a seção **Visual** disser que nenhuma direção foi escolhida ou pedir criação pela IA, proponha um Design System enxuto (economia de tokens): gere `design/tokens.json` compacto e um `design/preview.html` leve (< 180 linhas, HTML + CSS variables puro, sem frameworks externos) com uma página de exemplo real do produto. Se nenhuma direção foi escolhida, explique a escolha em `tokens.json`.
 - `design/tokens.json`: a partir do bloco JSON da seção **Visual** (`colors`, `display_font`, `body_font`, `radius`, `density`). Derive a outra versão (clara ou escura) com o mesmo contraste, salvo quando o produto tem um visual único por escolha (ex.: jogo noturno, terminal): aí crie uma variante para telas secundárias e registre o motivo em `tokens.json`. **Verifique o contraste** (WCAG): texto/fundo, muted/fundo e texto sobre accent com pelo menos 4,5:1; se algum falhar, ajuste a cor mínima necessária e registre em `tokens.json` o valor original, o novo e as razões. Ajuste ao **Público-alvo**: tecnologia baixa ou idade avançada pede texto base de 18px ou mais, alvos de toque de 44px e contraste AA; uso principal no celular pede layout mobile-first.
 - `design/preview.html`: página única com paleta, tipografia e componentes base (botão, campo, card, tabela, alerta) usando só os tokens.
 - **Jogo (`game`):** não gere `tokens.json` nem `preview.html`; a esteira não tem etapa visual para jogos. A direção de arte é definida com o usuário: no `clarify`, pergunte estilo (ex.: 3D low poly, estilizado, realista, pixel art), câmera, clima e iluminação, jogos ou filmes de referência, HUD e menus, e origem dos assets (pacotes prontos, modelos próprios, fotos), sempre com sugestões coerentes com o GDD. Registre as respostas na seção **Direção de arte** de `docs/gdd.md`, com uma lista de assets necessários por fase. Sem resposta, a direção de arte fica como pergunta aberta e bloqueia só as histórias de arte, não as de mecânica.
@@ -153,9 +171,10 @@ Só execute quando o usuário pedir, com o id. Trilha `high`: só se a história
 Antes de começar, veja em `docs/questions.md` e `docs/content.md` se algo bloqueia esta história. Se bloquear, siga a regra "Conteúdo faltando bloqueia" e diga o que falta.
 1. Escreva os testes primeiro, citando o id do critério (`// US-01.AC-1`).
 2. Implemente até passarem.
-3. Marque a tarefa em `docs/tasks.md`.
-4. **`high`:** pare e mostre a tabela critério → teste e o diff para revisão humana antes de seguir.
-5. **`low`:** rode os testes de fumaça, mostre o resultado e diga qual é a próxima história. Siga para ela só se o usuário pedir.
+3. Marque a tarefa em `docs/tasks.md` (e se `task_tracker: github_projects` com `gh` ativo, mova a Issue/item no quadro para `Doing` ao iniciar, `Review` ao abrir o Review Brief/PR e `Done` fechando a Issue ao concluir).
+4. **Gates automáticos:** rode testes, linter e typecheck do projeto e anexe a saída real antes de entregar.
+5. **`high` (Small Batching + Review Brief):** não implemente uma história grande de uma vez; quebre em micro-lotes atômicos (*contratos/testes → implementação mínima → casos de borda*) com pausa para aprovação. Antes de pedir revisão, entregue um **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento e eventuais suposições. Só siga após aprovação humana.
+6. **`low`:** rode os testes de fumaça, mostre o resultado e diga qual é a próxima história. Siga para ela só se o usuário pedir.
 
 ### Refazer uma etapa
 Releia `project.md` e os arquivos existentes, preserve o que está `ready` e mostre o que mudou.
