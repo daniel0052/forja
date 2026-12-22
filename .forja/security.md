@@ -24,7 +24,7 @@ Referências: **OWASP Top 10** (web), **OWASP API Security Top 10** (se houver A
 - **Auditoria:** log de ações sensíveis (quem, o quê, quando), sem dados pessoais no log.
 - **API:** autenticação em todo endpoint, limite de requisições, paginação, sem expor campos internos.
 - **IA no sistema:** tratar entrada do usuário como não confiável (prompt injection), nunca dar ao modelo acesso direto a dados de outros usuários, validar a saída do modelo antes de executar algo.
-- **Análise estática** (Semgrep, CodeQL ou equivalente) no CI.
+- **Análise estática** (Semgrep, CodeQL ou equivalente) no CI. Em workflows do GitHub Actions com Semgrep, fixe todas as Actions (`actions/checkout`, `actions/setup-node`, etc.) pelo **commit SHA completo de 40 caracteres** (ex.: `@<sha-40-chars> # v4`) em vez de tags mutáveis (`@v4`), evitando falha bloqueante em `github-actions-mutable-action-tag`.
 
 ## Controles por fator de risco
 Leia `risk_factors` no cabeçalho do `project.md`. Cada fator marcado acrescenta os controles abaixo, **em qualquer trilha** (a trilha muda só o rigor de revisão). Fatores críticos aparecem com `*`.
