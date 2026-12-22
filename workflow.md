@@ -4,7 +4,7 @@ Este arquivo é neutro: serve para qualquer agente (Claude Code, Codex, Antigrav
 
 Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `project.md` na raiz do projeto atual.
 
-**Comandos:** `onboard` · `spec` · `clarify` · `decisions` · `plan` · `tasks` · `visual` · `implement <id>`
+**Comandos:** `onboard` · `discovery` · `spec` · `clarify` · `decisions` · `plan` · `tasks` · `visual` · `implement <id>`
 
 **Ordem fixa, em qualquer trilha:** spec → perguntas respondidas → decisões, plano, tarefas e visual → implementação.
 - **Sem etapa** (`/forja` ou "rode a Forja"): faça a próxima etapa que ainda falta, nessa ordem, e siga até onde a regra permitir:
@@ -29,6 +29,7 @@ Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `pro
 | `task_tracker` | `github_projects`, `local_kanban` | onde controlar tarefas (`local_kanban` usa colunas em `docs/tasks.md`) |
 | `solo_goal` / `solo_hours_week` | ex.: `mvp`, `5to10` | calibragem de escopo e alertas para dev solo |
 | `ecosystem` / `local_market` | ex.: `php_laravel` | padrão técnico dominante para manutenção futura e contratação |
+| `backend_mode` | `auto`, `traditional`, `baas`, `static` | define se precisa de API HTTP tradicional, BaaS (ex.: Supabase/Firebase + RLS) ou sem back-end |
 | `spec_format` | `forja`, `spec-kit` | layout dos arquivos |
 | `agents` | `auto`, `single`, `parallel` | como os papéis rodam |
 
@@ -83,9 +84,11 @@ Um projeto `small` com fator de risco que exige infraestrutura (ex.: `online`, `
 
 ### Web e API: o que não pode faltar
 Valem para `web` com back-end e para `api`, a partir de `medium` (em `small`, só o que o projeto usar):
-- **Contrato da API** em `docs/api/openapi.yaml`, gerado na etapa `decisions` e mantido em `implement`. Cada endpoint cita as histórias que atende; critérios de aceite citam método, rota e código de status (`POST /appointments → 201`, `→ 403` para perfil sem permissão).
+- **Contrato da API (`docs/api/openapi.yaml`):** gerado na etapa `decisions` e mantido em `implement`. Diferencie o modelo pelo campo `backend_mode`:
+  - **API HTTP tradicional (`traditional`):** OpenAPI completo cobrindo todos os endpoints, com método, rota, código de status (`POST /appointments → 201`, `→ 403` para perfil sem permissão) e vínculo com as histórias que atende.
+  - **BaaS / zero-servidor (`baas`, ex.: Supabase/Firebase com SDK + RLS):** gere um `openapi.yaml` **enxuto apenas para Edge Functions, webhooks ou endpoints privilegiados**; se 100% do acesso a dados ocorrer via SDK + RLS, **pule** o `openapi.yaml` e documente as políticas de RLS/acesso em `docs/data-model.md` e `docs/security.md`.
 - **Convenções** decididas em ADR: versão (`/v1`), formato de erro único (recomendado: RFC 9457 Problem Details), paginação, datas em ISO 8601 com fuso, idempotência em operações de pagamento ou envio.
-- **Contrato válido:** rode um linter de OpenAPI (Redocly CLI ou Spectral) antes de entregar a etapa e no CI. Todo endpoint tem `operationId`, parâmetros de rota declarados e pelo menos uma resposta 4XX.
+- **Contrato válido (quando houver `openapi.yaml`):** rode um linter de OpenAPI (Redocly CLI ou Spectral) antes de entregar a etapa e no CI. Todo endpoint tem `operationId`, parâmetros de rota declarados e pelo menos uma resposta 4XX.
 - **Atores do sistema:** jobs agendados, filas e webhooks de terceiros não são perfis humanos, mas também agem no sistema. Liste-os em `docs/spec.md` ("Atores do sistema") com o que podem fazer e como se autenticam (ex.: assinatura de webhook), e marque-os no OpenAPI.
 - **Permissões → autorização:** em `api`, cada perfil da matriz é um cliente ou papel com escopo; cada ✔ vira escopo e teste positivo, cada vazio vira teste negativo.
 - **Integrações** (seção do `project.md`): um ADR por integração crítica, com credenciais em variável de ambiente, timeout, retentativa, comportamento quando o serviço cai e como testar sem o serviço real (mock ou sandbox).
@@ -117,6 +120,15 @@ Quando o repositório já tiver código e ainda não usar a Forja:
 1. Leia a estrutura do projeto (dependências, rotas/endpoints, schema de banco, autenticação, testes e CI) sem alterar código de produção.
 2. Gere um rascunho de `project.md` (estado atual), `docs/spec.md` (funcionalidades existentes), `docs/data-model.md`, `docs/adr/` (decisões já tomadas no código) e `docs/security.md` (lacunas encontradas).
 3. Registre tudo que estiver ambíguo ou sem teste no código em `docs/questions.md` e **pare** para revisão humana. Após aprovação, novas demandas seguem o fluxo normal (`spec` → `tasks` → `implement <id>`).
+
+### 0b. `discovery` (opcional — Briefing de Negócio)
+Use antes de `spec` quando o usuário pedir `/forja discovery` ou quando a ideia em `project.md` ainda estiver vaga. Ajude a responder 4 perguntas objetivas (em lote curto, sem burocracia):
+1. **Problema e proposta de valor:** qual dor real resolve e qual é o mínimo que prova valor na v1.
+2. **Público-alvo:** quem usa, contexto e nível de familiaridade técnica.
+3. **Fluxo desktop / mobile:** qual plataforma é principal e se há diferenças de fluxo entre tela grande e celular.
+4. **Back-end tradicional vs. BaaS vs. estático:** avalie se o projeto realmente precisa de um servidor/API tradicional (`traditional`) ou se pode usar BaaS/zero-servidor (`baas`, ex.: Supabase/Firebase com SDK + RLS) ou hospedagem estática (`static`).
+
+Registre as respostas em `docs/discovery.md` (`status: draft`) e atualize `project.md` (incluindo `backend_mode`) antes de seguir para `spec`.
 
 ### 1. `spec` → `docs/spec.md`, `docs/stories/` e `docs/content.md`
 PRD: visão, objetivo e métrica, personas (de **Perfis**), FR, NFR, BR, escopo e fora do escopo.
