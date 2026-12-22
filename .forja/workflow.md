@@ -49,7 +49,7 @@ Não baixe nem instale ferramentas externas sem o usuário pedir.
 - **Conteúdo é spec.** Textos, nomes, itens, listas, números e links que aparecem para o usuário final vêm de `docs/content.md`, nunca de suposição. Ver "Conteúdo" abaixo.
 - A seção **Permissões** é contrato: cada ✔ vira uma regra de autorização testável; o que não tem ✔ é proibido para aquele perfil.
 - **Fora do Escopo (v1 — Anti-Feature Creep):** respeite estritamente a seção "Fora do Escopo" do `project.md`. É proibido criar abstrações, endpoints, configurações ou telas que não foram pedidas para a v1.
-- **Fluxo Git / Branches obrigatório por tarefa:** `main` guarda apenas releases estáveis; `develop` é o branch de integração contínua. **Nunca commite direto em `main` ou `develop`.** Antes de editar código, crie ou mude para uma branch a partir de `develop`: `feat/<id>-<slug>` (funcionalidade), `chore/<id>-<slug>` (infra/setup/manutenção) ou `fix/<id>-<slug>` (correção). Toda entrega entra via PR para `develop`.
+- **Fluxo Git / Branches obrigatório por tarefa:** `main` guarda apenas releases estáveis; `develop` é o branch de integração contínua. **Nunca commite direto em `main` ou `develop`.** Antes de editar código, crie ou mude para uma branch a partir de `develop`: `feat/<id>-<slug>` (funcionalidade), `chore/<id>-<slug>` (infra/setup/manutenção) ou `fix/<id>-<slug>` (correção). Toda entrega entra via PR para `develop`. Na trilha `high` (e sempre que houver Review Brief), é **PROIBIDO** executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita do Review Brief.
 
 ## Trilha (`track`)
 | | `low` | `high` |
@@ -184,14 +184,17 @@ Ao fim da etapa 5, pare em qualquer trilha: liste o que gerou e indique a primei
 ### `implement <id>`
 Só execute quando o usuário pedir, com o id. Trilha `high`: só se a história estiver `ready`.
 Antes de começar, veja em `docs/questions.md` e `docs/content.md` se algo bloqueia esta história. Se bloquear, siga a regra "Conteúdo faltando bloqueia" e diga o que falta.
-1. **Branch da tarefa:** antes de editar qualquer código, crie ou mude para a branch da tarefa a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>`). **Nunca commite direto em `main` ou `develop`.**
+1. **Uma branch por tarefa:** antes de editar qualquer código, crie e mude para uma nova branch a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>`). **Nunca trabalhe diretamente em `main` ou `develop`.**
 2. Escreva os testes primeiro, citando o id do critério (`// US-01.AC-1`).
-3. Implemente até passarem.
-4. Marque a tarefa em `docs/tasks.md` (e se `task_tracker: github_projects` com `gh` ativo, mova a Issue/item no quadro para `Doing` ao iniciar e `Review` ao abrir o PR/Review Brief).
-5. **Gates automáticos:** rode testes, linter e typecheck do projeto e anexe a saída real antes de entregar.
-6. Abra o PR apontando para **`develop`** (referenciando a Issue, se houver).
-7. **`high` (Small Batching + Review Brief):** não implemente uma história grande de uma vez; quebre em micro-lotes atômicos (*contratos/testes → implementação mínima → casos de borda*) com pausa para aprovação. Antes de pedir revisão, entregue um **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento e eventuais suposições. **Só faça merge em `develop` e feche a Issue após aprovação humana do Review Brief.**
-8. **`low`:** rode os testes de fumaça, mostre o resultado e o PR para `develop`, e diga qual é a próxima história. Siga para ela só se o usuário pedir.
+3. Implemente até passarem (na trilha `high`, quebre histórias grandes em micro-lotes atômicos: *contratos/testes → implementação mínima → casos de borda*).
+4. **Gates automáticos:** rode testes, linter, typecheck e build do projeto e anexe a saída real.
+5. Atualize o status da tarefa em `docs/tasks.md` para `Review` (e se `task_tracker: github_projects` com `gh` ativo, mova o item no quadro para `Doing` ao iniciar e `Review` ao parar para revisão).
+6. **Trava obrigatória antes de Git/GitHub (`high` e sempre que houver Review Brief):**
+   - **PARE** e apresente o **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento, eventuais suposições e a saída real dos gates automáticos.
+   - É **PROIBIDO** executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita do Review Brief (ex.: `"aprovado, pode commitar e dar push"`).
+   - Comandos ambíguos como `"implemente T-XX"` significam **apenas** implementar na branch local e parar no Review Brief — nunca aprovar commit/push/PR/merge automaticamente.
+7. **Pós-aprovação:** somente após a aprovação explícita do usuário, execute `git commit` e `git push` na branch da tarefa e abra o PR apontando para **`develop`**. Só faça merge em `develop`, feche a Issue e mova para `Done` no GitHub Projects se o usuário confirmar.
+8. **`low` (sem Review Brief):** rode os testes de fumaça/gates, mostre o resultado e diga qual é a próxima história; só execute commit/push/PR/merge conforme a autorização do usuário.
 
 ### Refazer uma etapa
 Releia `project.md` e os arquivos existentes, preserve o que está `ready` e mostre o que mudou.
