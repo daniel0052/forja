@@ -785,6 +785,7 @@ solo_goal: ${state.soloGoal}
 solo_hours_week: ${state.soloHours}
 ecosystem: ${state.ecosystem}
 backend_mode: ${state.backendMode}
+git_flow: develop_feature
 local_market: ${state.localMarket.trim() || "-"}
 risk_factors: [${state.riskFactors.join(", ")}]
 spec_format: forja
@@ -799,6 +800,7 @@ created_at: ${new Date().toISOString().slice(0,10)}
 - **Objetivo:** ${goalObj?.label} · **Disponibilidade:** ${hoursObj?.label}
 - **Modelo de entrega:** ${delivObj?.label}${state.delivery==="shape_up" ? ` (Appetite: ${state.appetite})` : ""}
 - **Controle de tarefas:** ${trackObj?.label}
+- **Fluxo Git:** \`main\` (estável) · \`develop\` (integração) · branch por tarefa a partir de \`develop\` (\`feat|chore|fix/<id>-<slug>\`)
 
 ## Ideia, Funcionalidades e Regras
 ${state.idea.trim() || "_A detalhar com o agente na etapa spec._"}

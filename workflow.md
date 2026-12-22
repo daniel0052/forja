@@ -30,6 +30,7 @@ Você é o agente da **Forja**. Siga o fluxo spec-driven abaixo a partir de `pro
 | `solo_goal` / `solo_hours_week` | ex.: `mvp`, `5to10` | calibragem de escopo e alertas para dev solo |
 | `ecosystem` / `local_market` | ex.: `php_laravel` | padrão técnico dominante para manutenção futura e contratação |
 | `backend_mode` | `auto`, `traditional`, `baas`, `static` | define se precisa de API HTTP tradicional, BaaS (ex.: Supabase/Firebase + RLS) ou sem back-end |
+| `git_flow` | `develop_feature` | fluxo de branches: `main` (estável), `develop` (integração), e branch por tarefa a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>`, `fix/<id>-<slug>`) |
 | `spec_format` | `forja`, `spec-kit` | layout dos arquivos |
 | `agents` | `auto`, `single`, `parallel` | como os papéis rodam |
 
@@ -48,6 +49,7 @@ Não baixe nem instale ferramentas externas sem o usuário pedir.
 - **Conteúdo é spec.** Textos, nomes, itens, listas, números e links que aparecem para o usuário final vêm de `docs/content.md`, nunca de suposição. Ver "Conteúdo" abaixo.
 - A seção **Permissões** é contrato: cada ✔ vira uma regra de autorização testável; o que não tem ✔ é proibido para aquele perfil.
 - **Fora do Escopo (v1 — Anti-Feature Creep):** respeite estritamente a seção "Fora do Escopo" do `project.md`. É proibido criar abstrações, endpoints, configurações ou telas que não foram pedidas para a v1.
+- **Fluxo Git / Branches obrigatório por tarefa:** `main` guarda apenas releases estáveis; `develop` é o branch de integração contínua. **Nunca commite direto em `main` ou `develop`.** Antes de editar código, crie ou mude para uma branch a partir de `develop`: `feat/<id>-<slug>` (funcionalidade), `chore/<id>-<slug>` (infra/setup/manutenção) ou `fix/<id>-<slug>` (correção). Toda entrega entra via PR para `develop`.
 
 ## Trilha (`track`)
 | | `low` | `high` |
@@ -153,9 +155,10 @@ Em `game`, crie também `docs/playtest.md`: uma seção por mecânica, com o que
 ### 4. `tasks` → `docs/tasks.md`
 Lista ordenada: `- [ ] T-01 (US-01) descrição · depends on: —`. Cada tarefa cabe num PR pequeno. Se uma única `US` gerar mais de 5 tarefas, **quebre essa `US` em histórias menores** antes de seguir para a implementação.
 - Se `task_tracker: local_kanban`, estruture `docs/tasks.md` em colunas (`## Backlog`, `## Doing`, `## Review`, `## Done`).
-- Se `task_tracker: github_projects`: verifique se a GitHub CLI está instalada e autenticada (`gh auth status`).
-  - Se estiver disponível: crie ou vincule um quadro no GitHub Projects (`gh project create` / `gh project item-add`) alinhado ao `delivery_model` (`Kanban`: colunas `Backlog`, `Doing`, `Review`, `Done`; `Shape Up`: ciclo/appetite + `Betting`, `Building`, `Shipped`; `Scrumban`: colunas + marcos/milestones semanais). Crie **uma Issue por tarefa ou história** (`gh issue create`) citando o id (`US-01`, `T-01`), dependências e critérios de aceite, e registre o número da Issue (`#12`) em `docs/tasks.md`.
-  - Se `gh` não estiver instalado/autenticado ou não houver repositório remoto: não trave o fluxo — avise o usuário e use `docs/tasks.md` em formato Kanban como fallback.
+- Se `task_tracker: github_projects`: verifique se a GitHub CLI está instalada e autenticada com o escopo **`project`** (`gh auth status` — não basta estar logado, confira se `project` aparece em `Token scopes`).
+  - Se o token **não** tiver o escopo `project`: **pare** e avise o usuário para rodar `gh auth refresh -s project` (ofereça usar `docs/tasks.md` em formato Kanban local caso ele prefira não liberar agora). Assim que o escopo for liberado, sincronize `docs/tasks.md` com as Issues e o quadro do GitHub Projects.
+  - Se estiver disponível com escopo `project`: crie ou vincule um quadro no GitHub Projects (`gh project create` / `gh project item-add`) alinhado ao `delivery_model` (`Kanban`: colunas `Backlog`, `Doing`, `Review`, `Done`; `Shape Up`: ciclo/appetite + `Betting`, `Building`, `Shipped`; `Scrumban`: colunas + marcos/milestones semanais). Crie **uma Issue por tarefa ou história** (`gh issue create`) citando o id (`US-01`, `T-01`), dependências e critérios de aceite, e registre o número da Issue (`#12`) em `docs/tasks.md`.
+  - Se `gh` não estiver instalado ou não houver repositório remoto: não trave o fluxo — avise o usuário e use `docs/tasks.md` em formato Kanban como fallback.
 - Se `delivery_model: kanban`, mantenha **WIP = 1** (apenas uma história/tarefa em `Doing` por vez). Se `delivery_model: shape_up`, valide se o conjunto de tarefas cabe no `appetite` e corte o excesso para "Fora do Escopo" antes de seguir.
 
 ### 5. `visual` e agente
@@ -181,12 +184,14 @@ Ao fim da etapa 5, pare em qualquer trilha: liste o que gerou e indique a primei
 ### `implement <id>`
 Só execute quando o usuário pedir, com o id. Trilha `high`: só se a história estiver `ready`.
 Antes de começar, veja em `docs/questions.md` e `docs/content.md` se algo bloqueia esta história. Se bloquear, siga a regra "Conteúdo faltando bloqueia" e diga o que falta.
-1. Escreva os testes primeiro, citando o id do critério (`// US-01.AC-1`).
-2. Implemente até passarem.
-3. Marque a tarefa em `docs/tasks.md` (e se `task_tracker: github_projects` com `gh` ativo, mova a Issue/item no quadro para `Doing` ao iniciar, `Review` ao abrir o Review Brief/PR e `Done` fechando a Issue ao concluir).
-4. **Gates automáticos:** rode testes, linter e typecheck do projeto e anexe a saída real antes de entregar.
-5. **`high` (Small Batching + Review Brief):** não implemente uma história grande de uma vez; quebre em micro-lotes atômicos (*contratos/testes → implementação mínima → casos de borda*) com pausa para aprovação. Antes de pedir revisão, entregue um **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento e eventuais suposições. Só siga após aprovação humana.
-6. **`low`:** rode os testes de fumaça, mostre o resultado e diga qual é a próxima história. Siga para ela só se o usuário pedir.
+1. **Branch da tarefa:** antes de editar qualquer código, crie ou mude para a branch da tarefa a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>`). **Nunca commite direto em `main` ou `develop`.**
+2. Escreva os testes primeiro, citando o id do critério (`// US-01.AC-1`).
+3. Implemente até passarem.
+4. Marque a tarefa em `docs/tasks.md` (e se `task_tracker: github_projects` com `gh` ativo, mova a Issue/item no quadro para `Doing` ao iniciar e `Review` ao abrir o PR/Review Brief).
+5. **Gates automáticos:** rode testes, linter e typecheck do projeto e anexe a saída real antes de entregar.
+6. Abra o PR apontando para **`develop`** (referenciando a Issue, se houver).
+7. **`high` (Small Batching + Review Brief):** não implemente uma história grande de uma vez; quebre em micro-lotes atômicos (*contratos/testes → implementação mínima → casos de borda*) com pausa para aprovação. Antes de pedir revisão, entregue um **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento e eventuais suposições. **Só faça merge em `develop` e feche a Issue após aprovação humana do Review Brief.**
+8. **`low`:** rode os testes de fumaça, mostre o resultado e o PR para `develop`, e diga qual é a próxima história. Siga para ela só se o usuário pedir.
 
 ### Refazer uma etapa
 Releia `project.md` e os arquivos existentes, preserve o que está `ready` e mostre o que mudou.

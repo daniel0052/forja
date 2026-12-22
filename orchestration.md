@@ -23,7 +23,7 @@ Use o modelo mais forte onde um erro custa caro (requisito, arquitetura, seguran
 1. Analyst (sozinho: tudo depende dele), incluindo `clarify`: as perguntas ao usuário são feitas antes de qualquer outro papel começar.
 2. Architect e Designer **em paralelo**.
 3. Planner.
-4. Implementers **em paralelo**, só em tarefas sem dependência entre si e que não mexem nos mesmos arquivos. Cada um num branch ou worktree próprio quando possível.
+4. Implementers **em paralelo**, só em tarefas sem dependência entre si e que não mexem nos mesmos arquivos. Cada um **deve** criar sua própria branch a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>` — usando worktree próprio quando possível), nunca commitar direto em `main` ou `develop`, e abrir PR para `develop`.
 5. Test reviewer e Security reviewer **em paralelo**, sobre cada PR.
 
 ## Regras de passagem
