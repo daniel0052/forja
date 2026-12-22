@@ -65,7 +65,7 @@ O agente sempre segue a mesma ordem: **gera a spec → pergunta o que faltar →
 - **Risco baixo:** depois das perguntas, o agente gera decisões, plano, tarefas e visual sem pedir aprovação.
 - **Risco alto:** além das perguntas, o agente para em 3 portões para sua revisão: depois da spec; depois de decisões, plano, tarefas e visual; e depois de cada história implementada.
 
-Na implementação, o agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código, uma história por vez. Etapas isoladas: `/forja spec`, `clarify` (perguntas), `decisions`, `plan`, `tasks` ou `visual`.
+Na implementação, o agente escreve os testes primeiro, a partir dos critérios de aceite, e depois o código, uma história por vez. Etapas isoladas: `/forja onboard` (projeto existente), `discovery` (briefing opcional), `spec`, `clarify` (perguntas), `decisions`, `plan`, `tasks` ou `visual`.
 
 Pastas que começam com ponto podem ficar ocultas no explorador de arquivos. É normal: o agente enxerga.
 

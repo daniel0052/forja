@@ -537,6 +537,13 @@ const AUDIENCE_TECH = ["Baixa (precisa ser óbvio)", "Média", "Alta (técnico)"
 
 const QUICK_ROLES = ["Visitante", "Usuário comum", "Cliente", "Administrador", "Operador"];
 
+const BACKEND_MODES = [
+  { id:"auto", label:"Automático / IA decide", desc:"Avalia no Discovery/ADR entre API, BaaS ou estático" },
+  { id:"traditional", label:"API HTTP tradicional", desc:"Servidor próprio (ex.: Laravel, Node, Django) com OpenAPI completo" },
+  { id:"baas", label:"BaaS (Supabase / Firebase + RLS)", desc:"Acesso via SDK + RLS; OpenAPI só para Edge Functions/webhooks" },
+  { id:"static", label:"Sem back-end (Estático / Local)", desc:"Front estático ou dados locais, sem servidor de API" }
+];
+
 const defaultState = () => ({
   mode: "express",
   step: 0,
@@ -555,6 +562,7 @@ const defaultState = () => ({
   riskFactors: [],
   trackManual: null, // null = auto
   ecosystem: "php_laravel",
+  backendMode: "auto",
   localMarket: "",
   techPreset: "fast",
   front: "React ou Vue + Tailwind",
@@ -659,7 +667,11 @@ function openAiModal(kind){
   const hoursLabel = SOLO_HOURS.find(h=>h.id===state.soloHours)?.label || state.soloHours;
   const ecoLabel = getEcosystems(state.type).find(e=>e.id===state.ecosystem)?.label || state.ecosystem;
 
-  if(kind==="delivery"){
+  if(kind==="discovery"){
+    title.textContent = "Ajuda da IA: Discovery / Briefing de Negócio";
+    hint.textContent = "Cole este prompt na IA antes da spec para clarear problema, público, fluxo desktop/mobile e se você precisa de back-end tradicional ou apenas BaaS.";
+    promptEl.textContent = `Quero fazer um Discovery rápido (antes da spec técnica) para este projeto:\n- Projeto: ${state.name || "Sem nome"}\n- Tipo: ${typeLabel} | Objetivo: ${goalLabel} | Tempo: ${hoursLabel}\n- Ideia inicial: ${state.idea || "(ainda não preenchida)"}\n\nMe ajude a responder de forma direta e enxuta (em português):\n1) Problema real e proposta de valor mínima da v1 (o que cortar).\n2) Público-alvo e contexto de uso.\n3) Fluxo desktop vs. mobile (qual é prioritário e o que muda).\n4) Arquitetura mais simples: realmente preciso de um back-end/API tradicional ou um BaaS (ex.: Supabase/Firebase com SDK + RLS) ou site estático resolve?\n\nAo final, gere um resumo curto pronto para eu colar em docs/discovery.md.`;
+  } else if(kind==="delivery"){
     title.textContent = "Ajuda da IA: Modelo de Entrega";
     hint.textContent = "Cole este prompt no seu chat de IA para decidir entre Kanban, Shape Up ou Scrumban com base na sua rotina.";
     promptEl.textContent = `Sou dev solo e estou planejando este projeto:\n- Projeto: ${state.name || "Sem nome"}\n- Tipo: ${typeLabel} | Tamanho: ${state.size} | Risco: ${getTrack().toUpperCase()}\n- Objetivo: ${goalLabel}\n- Tempo disponível: ${hoursLabel}\n- Ideia resumida: ${state.idea || "(ainda não preenchida)"}\n\nQual modelo de entrega faz mais sentido para mim: Kanban (WIP=1), Shape Up (ciclos com appetite) ou Scrumban (sprints curtas)? Responda em português de forma direta, apontando prós, contras e qual escolher.`;
@@ -772,6 +784,7 @@ task_tracker: ${state.tracker}
 solo_goal: ${state.soloGoal}
 solo_hours_week: ${state.soloHours}
 ecosystem: ${state.ecosystem}
+backend_mode: ${state.backendMode}
 local_market: ${state.localMarket.trim() || "-"}
 risk_factors: [${state.riskFactors.join(", ")}]
 spec_format: forja
@@ -802,6 +815,7 @@ ${dodText}
 
 ## Técnico (Ecossistema: ${ecoObj?.label || state.ecosystem} · Prioridade: ${TECH_PRESETS[state.techPreset]?.label || "Custom"})
 - **Mercado local / equipe:** ${state.localMarket.trim() || "_Não informado (priorizar stack com ampla mão de obra para manutenção)._"}
+- **Modelo de back-end:** ${BACKEND_MODES.find(b=>b.id===state.backendMode)?.label || state.backendMode}
 
 | Item | Escolha |
 |---|---|
@@ -819,7 +833,7 @@ function renderIdeaStep(){
   const card1 = el("div",{class:"card"},
     el("div",{class:"card-title"},
       el("h2",{text:"1. O que vamos construir?"}),
-      el("span",{class:"tag-pill",text:"Entrada unificada"})
+      el("button",{type:"button",class:"btn ai",on:{click:()=>openAiModal("discovery")}}, "✦ Discovery / Briefing com IA")
     ),
     el("div",{class:"field"},
       el("label",{class:"field-label",for:"inpName"},"Nome do projeto"),
@@ -1025,6 +1039,19 @@ function renderBuildStep(){
         }, ec.label))
       )
     ),
+    (state.type==="web" || state.type==="api" || state.type==="mobile") ? el("div",{class:"field"},
+      el("div",{class:"field-label"},
+        el("span",{text:"Modelo de back-end / contrato da API"}),
+        el("span",{class:"field-hint",text:"Define se gera OpenAPI completo, enxuto (Edge Functions) ou pula"})
+      ),
+      el("div",{class:"chips"},
+        BACKEND_MODES.map(bm=>el("button",{
+          type:"button",class:"chip","aria-pressed":state.backendMode===bm.id,
+          title:bm.desc,
+          on:{click:()=>{state.backendMode=bm.id;save();render();}}
+        }, bm.label))
+      )
+    ) : null,
     el("div",{class:"field"},
       el("label",{class:"field-label",for:"inpMarket"},
         el("span",{text:isGame?"Plataforma alvo, 2D/3D ou equipe (opcional)":"Contexto do mercado local / equipe (opcional)"}),
