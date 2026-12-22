@@ -23,14 +23,14 @@ Use o modelo mais forte onde um erro custa caro (requisito, arquitetura, seguran
 1. Analyst (sozinho: tudo depende dele), incluindo `clarify`: as perguntas ao usuário são feitas antes de qualquer outro papel começar.
 2. Architect e Designer **em paralelo**.
 3. Planner.
-4. Implementers **em paralelo**, só em tarefas sem dependência entre si e que não mexem nos mesmos arquivos. Cada um **deve** criar sua própria branch a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>` — usando worktree próprio quando possível), nunca trabalhar diretamente em `main` ou `develop`, e **parar no Review Brief** sem executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita.
+4. Implementers **em paralelo**, só em tarefas sem dependência entre si e que não mexem nos mesmos arquivos. Cada um **deve** criar sua própria branch a partir de `develop` (`feat/<id>-<slug>`, `fix/<id>-<slug>` ou `chore/<id>-<slug>` — usando worktree próprio quando possível), nunca trabalhar diretamente em `main` ou `develop`, e **parar no Review Brief** sem executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita.
 5. Test reviewer e Security reviewer **em paralelo**, sobre cada PR.
 
 ## Regras de passagem
 - Cada papel só começa quando o anterior deixou seus arquivos no repositório. Nada é passado só "de memória".
 - Um papel nunca edita arquivo de outro papel; se discordar, registra em `docs/questions.md`.
 - **Trilha `low`:** os papéis seguem direto, pausando só na etapa `clarify` para o usuário responder as perguntas; os revisores rodam e corrigem sozinhos.
-- **Trilha `high`:** use os 3 portões do `workflow.md`: depois do Analyst; depois de Architect, Designer e Planner juntos; e depois de cada tarefa no **Review Brief**. Os revisores só apontam; quem aprova é o humano — é **PROIBIDO** executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita.
+- **Trilha `high` (ou em equipe):** use os 3 portões do `workflow.md`: depois do Analyst; depois de Architect, Designer e Planner juntos; e depois de cada tarefa no **Review Brief**. Os revisores só apontam; quem aprova é o humano — é **PROIBIDO** executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita. Após aprovação do Review Brief, abra o PR para `develop` (**proibido merge automático**), aguarde CI verde e aprovação humana do PR, e só então execute `gh pr merge --squash --delete-branch` e mova para `Done`.
 
 ## Sem suporte a vários agentes
 Faça os papéis em sequência, na mesma ordem, e no início de cada um declare "Role: <nome>" para manter o foco.

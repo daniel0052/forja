@@ -94,7 +94,7 @@ Valem para `web` com back-end e para `api`, a partir de `medium` (em `small`, s�
 - **Atores do sistema:** jobs agendados, filas e webhooks de terceiros não são perfis humanos, mas também agem no sistema. Liste-os em `docs/spec.md` ("Atores do sistema") com o que podem fazer e como se autenticam (ex.: assinatura de webhook), e marque-os no OpenAPI.
 - **Permissões → autorização:** em `api`, cada perfil da matriz é um cliente ou papel com escopo; cada ✔ vira escopo e teste positivo, cada vazio vira teste negativo.
 - **Integrações** (seção do `project.md`): um ADR por integração crítica, com credenciais em variável de ambiente, timeout, retentativa, comportamento quando o serviço cai e como testar sem o serviço real (mock ou sandbox).
-- **Ambientes e CI** em `docs/plan.md`: dev, staging e produção; migrações versionadas; pipeline com lint, testes, verificação de dependências e deploy; variáveis de ambiente listadas em `.env.example` (sem valores reais).
+- **Ambientes e CI** em `docs/plan.md`: dev, staging e produção; migrações versionadas; pipeline com lint, testes, verificação de dependências e deploy; variáveis de ambiente listadas em `.env.example` (sem valores reais). Em workflows do **GitHub Actions com Semgrep**, fixe **todas** as Actions (`actions/checkout`, `actions/setup-node`, etc.) pelo **commit SHA completo de 40 caracteres** (ex.: `uses: actions/checkout@<sha-40-chars> # v4`) em vez de tags mutáveis (`@v4`), evitando falha bloqueante na regra `github-actions-mutable-action-tag`.
 - **Operação** em `docs/plan.md`: logs estruturados sem dados pessoais, monitoramento de erros, health check (`GET /health`), backup do banco com teste de restauração e, na trilha `high`, alerta e meta de disponibilidade.
 
 Os fatores de risco também mudam a arquitetura, não só a segurança. Ex.: `game` com `online` exige servidor autoritativo, netcode e hospedagem de servidor no plano e nos ADRs; `desktop` com `auto_update` exige servidor de atualização; `mobile` com `in_app_purchases` exige back-end para validar recibos. Se o `project.md` não definir essa parte, proponha em ADR.
@@ -184,17 +184,25 @@ Ao fim da etapa 5, pare em qualquer trilha: liste o que gerou e indique a primei
 ### `implement <id>`
 Só execute quando o usuário pedir, com o id. Trilha `high`: só se a história estiver `ready`.
 Antes de começar, veja em `docs/questions.md` e `docs/content.md` se algo bloqueia esta história. Se bloquear, siga a regra "Conteúdo faltando bloqueia" e diga o que falta.
-1. **Uma branch por tarefa:** antes de editar qualquer código, crie e mude para uma nova branch a partir de `develop` (`feat/<id>-<slug>`, `chore/<id>-<slug>` ou `fix/<id>-<slug>`). **Nunca trabalhe diretamente em `main` ou `develop`.**
+
+#### Trilha `high` ou em equipe (PR obrigatório)
+1. **Uma branch por tarefa:** antes de editar qualquer código, crie e mude para uma nova branch a partir de `develop` (`feat/<id>-<slug>`, `fix/<id>-<slug>` ou `chore/<id>-<slug>`). **Nunca trabalhe diretamente em `main` ou `develop`.**
 2. Escreva os testes primeiro, citando o id do critério (`// US-01.AC-1`).
-3. Implemente até passarem (na trilha `high`, quebre histórias grandes em micro-lotes atômicos: *contratos/testes → implementação mínima → casos de borda*).
-4. **Gates automáticos:** rode testes, linter, typecheck e build do projeto e anexe a saída real.
+3. Implemente até passarem (quebre histórias grandes em micro-lotes atômicos: *contratos/testes → implementação mínima → casos de borda*).
+4. **Gates locais:** rode testes, linter, typecheck e build do projeto e anexe a saída real.
 5. Atualize o status da tarefa em `docs/tasks.md` para `Review` (e se `task_tracker: github_projects` com `gh` ativo, mova o item no quadro para `Doing` ao iniciar e `Review` ao parar para revisão).
-6. **Trava obrigatória antes de Git/GitHub (`high` e sempre que houver Review Brief):**
-   - **PARE** e apresente o **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento, eventuais suposições e a saída real dos gates automáticos.
+6. **Trava obrigatória antes de Git/GitHub:**
+   - **PARE** e apresente o **Review Brief** listando: arquivos sensíveis tocados (auth, pagamentos, banco), o que mudou de comportamento, eventuais suposições e a saída real dos gates locais.
    - É **PROIBIDO** executar `git commit`, `git push`, `gh pr create`, `gh pr merge` ou `gh issue close` antes da aprovação humana explícita do Review Brief (ex.: `"aprovado, pode commitar e dar push"`).
    - Comandos ambíguos como `"implemente T-XX"` significam **apenas** implementar na branch local e parar no Review Brief — nunca aprovar commit/push/PR/merge automaticamente.
-7. **Pós-aprovação:** somente após a aprovação explícita do usuário, execute `git commit` e `git push` na branch da tarefa e abra o PR apontando para **`develop`**. Só faça merge em `develop`, feche a Issue e mova para `Done` no GitHub Projects se o usuário confirmar.
-8. **`low` (sem Review Brief):** rode os testes de fumaça/gates, mostre o resultado e diga qual é a próxima história; só execute commit/push/PR/merge conforme a autorização do usuário.
+7. **Pós-aprovação do Review Brief (abertura do PR):** somente após a aprovação explícita do usuário, execute `git commit` e `git push` na branch da tarefa e **abra o Pull Request para `develop`** (`gh pr create`). **PROIBIDO fazer merge automático.**
+8. **CI e aprovação do PR:** aguarde o **CI verde no PR** (lint, testes, build, audit, análise estática/Semgrep) e a **aprovação humana do PR** (pelo dono ou colega de equipe).
+9. **Pós-aprovação do PR (merge e encerramento):** somente após aprovação do PR, faça o merge (`gh pr merge --squash --delete-branch`), feche a Issue e mova o item para `Done` no GitHub Projects / `docs/tasks.md`.
+
+#### Trilha `low` solo (fluxo simplificado)
+1. Crie uma branch por tarefa a partir de `develop` (`feat/<id>-<slug>`, `fix/<id>-<slug>` ou `chore/<id>-<slug>`), nunca trabalhando diretamente em `main` ou `develop`.
+2. Escreva os testes/validações, implemente e rode os testes de fumaça/gates locais mostrando o resultado.
+3. A abertura de PR (`gh pr create`) é **opcional**: após revisão rápida, o usuário pode optar por abrir PR ou fazer merge direto em `develop`. Indique a próxima história e siga só se o usuário pedir.
 
 ### Refazer uma etapa
 Releia `project.md` e os arquivos existentes, preserve o que está `ready` e mostre o que mudou.
